@@ -1,6 +1,11 @@
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { MdLink, MdPersonOff, MdStar } from "react-icons/md";
+import {
+  MdChatBubbleOutline,
+  MdLink,
+  MdPersonOff,
+  MdStar,
+} from "react-icons/md";
 import CarGrid from "../../components/cars/CarGrid/CarGrid";
 import ProfileHero from "../../components/profile/ProfileHero/ProfileHero";
 import StatTile from "../../components/profile/StatTile/StatTile";
@@ -16,6 +21,7 @@ import { useStartChat } from "../../hooks/useStartChat";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { LOAD_STATUS } from "../../constants/loadStatus";
+import { CAR_STATUS } from "../../constants/carStatus";
 import { countAvailable, summarizeRatings } from "../../utils/profileStats";
 import { formatCount, formatRating } from "../../utils/formatters";
 import styles from "./UserProfilePage.module.css";
@@ -33,7 +39,7 @@ export default function UserProfilePage() {
     useUserProfile(userId);
   const { cars, status: carsStatus, retry: retryCars } = useOwnerCars(userId);
   const { favoriteIds, toggleFavorite, error: saveError, clearError } = useFavorites();
-  const { startChat, error: chatError } = useStartChat();
+  const { startChat, starting, error: chatError } = useStartChat();
   const [notice, setNotice] = useState("");
 
   const dismissToast = useCallback(() => {
@@ -94,6 +100,11 @@ export default function UserProfilePage() {
   const ratings = summarizeRatings(cars);
   const carsReady = carsStatus === LOAD_STATUS.READY;
 
+  // A chat is about one car: their newest available car, or their newest car if none are available
+  const chatCar =
+    cars.find((car) => car.status === CAR_STATUS.AVAILABLE) ?? cars[0] ?? null;
+  const canMessage = !isSelf && carsReady && Boolean(chatCar);
+
   const handleFavorite = (carId) => {
     if (!requireLogin("Log in to save cars.")) return;
     toggleFavorite(carId);
@@ -131,6 +142,11 @@ export default function UserProfilePage() {
             <MdLink size={18} aria-hidden="true" /> Share profile
           </Button>
           {isSelf && <Button to={ROUTES.EDIT_PROFILE}>Edit profile</Button>}
+          {canMessage && (
+            <Button loading={starting} onClick={() => startChat(chatCar)}>
+              <MdChatBubbleOutline size={18} aria-hidden="true" /> Message owner
+            </Button>
+          )}
         </ProfileHero>
 
         <div className={styles.layout}>
