@@ -20,7 +20,7 @@ import styles from "./MessagesPage.module.css";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia("(max-width: 899px)").matches
+    () => window.matchMedia("(max-width: 899px)").matches,
   );
 
   useEffect(() => {
@@ -38,26 +38,43 @@ export default function MessagesPage() {
   const { conversationId: routeConversationId } = useParams();
   const isMobile = useIsMobile();
   const { user } = useAuth();
-  const { conversations, unreadCount, status: conversationsStatus } = useConversations();
-  const activeId = routeConversationId || (!isMobile ? conversations[0]?.id : null);
+  const {
+    conversations,
+    unreadCount,
+    status: conversationsStatus,
+  } = useConversations();
+
+  // The chat in the URL wins. On desktop with no chat in the URL, open the newest one.
+  const activeId =
+    routeConversationId || (!isMobile ? conversations[0]?.id : null);
   const { conversation: routeConversation, status: conversationStatus } =
     useConversation(activeId);
   const conversation = routeConversationId
     ? routeConversation
-    : conversations.find((item) => item.id === activeId) ?? null;
+    : (conversations.find((item) => item.id === activeId) ?? null);
   const { messages, status: messagesStatus, send } = useMessages(conversation);
+
   const { cars } = useCars();
-  const { favoriteIds, toggleFavorite, error: favoriteError, clearError } = useFavorites();
+  const {
+    favoriteIds,
+    toggleFavorite,
+    error: favoriteError,
+    clearError,
+  } = useFavorites();
   const [filter, setFilter] = useState(INBOX_FILTER.ALL);
   const [search, setSearch] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
-  const isLoading = conversationsStatus === LOAD_STATUS.LOADING ||
+
+  const isLoading =
+    conversationsStatus === LOAD_STATUS.LOADING ||
     (activeId && conversationStatus === LOAD_STATUS.LOADING);
-  const hasConversation = Boolean(routeConversationId || (!isMobile && activeId));
+  const hasConversation = Boolean(
+    routeConversationId || (!isMobile && activeId),
+  );
   const carById = useMemo(
     () => Object.fromEntries(cars.map((car) => [car.id, car])),
-    [cars]
+    [cars],
   );
   const listing = conversation ? carById[conversation.carId] : null;
   const clearToast = useCallback(() => setSendError(""), []);
@@ -85,18 +102,31 @@ export default function MessagesPage() {
   };
 
   const hasConversations = conversations.length > 0;
+
+  // FIX: only the inbox itself is empty. A chat that is open but has no
+  // messages yet is not an empty inbox (new chats are hidden from the list).
+  const isInboxEmpty =
+    conversationsStatus === LOAD_STATUS.READY &&
+    !hasConversations &&
+    !routeConversationId;
+
   const pageClass = [
     styles.page,
     hasConversation ? styles.hasConversation : "",
-    !hasConversations && conversationsStatus === LOAD_STATUS.READY ? styles.emptyPage : "",
-  ].filter(Boolean).join(" ");
+    isInboxEmpty ? styles.emptyPage : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <main className={pageClass}>
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           {conversationsStatus === LOAD_STATUS.ERROR ? (
-            <ErrorState message="Couldn't load your conversations. Check your connection and try again." onRetry={handleRetry} />
+            <ErrorState
+              message="Couldn't load your conversations. Check your connection and try again."
+              onRetry={handleRetry}
+            />
           ) : conversationsStatus === LOAD_STATUS.LOADING ? (
             <Spinner />
           ) : (
@@ -111,8 +141,9 @@ export default function MessagesPage() {
               onSearchChange={setSearch}
               onSelectConversation={selectConversation}
               unreadCount={conversations.reduce(
-                (sum, item) => sum + ((item.unread?.[user?.uid] ?? 0) > 0 ? 1 : 0),
-                0
+                (sum, item) =>
+                  sum + ((item.unread?.[user?.uid] ?? 0) > 0 ? 1 : 0),
+                0,
               )}
             />
           )}
@@ -120,17 +151,25 @@ export default function MessagesPage() {
 
         <section className={styles.chatPane}>
           {conversationsStatus === LOAD_STATUS.ERROR ? (
-            <ErrorState message="Couldn't load your conversations. Check your connection and try again." onRetry={handleRetry} />
-          ) : !hasConversations && conversationsStatus === LOAD_STATUS.READY ? (
-            <EmptyInbox browsePath={ROUTES.BROWSE} />
+            <ErrorState
+              message="Couldn't load your conversations. Check your connection and try again."
+              onRetry={handleRetry}
+            />
           ) : !activeId ? (
+            // No chat in the URL (mobile) or no chats at all (desktop)
             <EmptyInbox browsePath={ROUTES.BROWSE} />
           ) : isLoading ? (
             <Spinner />
           ) : conversationStatus === LOAD_STATUS.ERROR || !conversation ? (
-            <ErrorState message="Couldn't open this conversation. Check your connection and try again." onRetry={handleRetry} />
+            <ErrorState
+              message="Couldn't open this conversation. Check your connection and try again."
+              onRetry={handleRetry}
+            />
           ) : messagesStatus === LOAD_STATUS.ERROR ? (
-            <ErrorState message="Couldn't load messages. Check your connection and try again." onRetry={handleRetry} />
+            <ErrorState
+              message="Couldn't load messages. Check your connection and try again."
+              onRetry={handleRetry}
+            />
           ) : messagesStatus === LOAD_STATUS.LOADING ? (
             <Spinner />
           ) : (
@@ -150,13 +189,18 @@ export default function MessagesPage() {
           )}
         </section>
       </div>
+
       {isMobile && !routeConversationId && (
         <MobileTabBar unreadCount={unreadCount} />
       )}
-      <Toast message={sendError || favoriteError} onDismiss={() => {
-        clearToast();
-        clearError();
-      }} />
+
+      <Toast
+        message={sendError || favoriteError}
+        onDismiss={() => {
+          clearToast();
+          clearError();
+        }}
+      />
     </main>
   );
 }
