@@ -4,7 +4,7 @@
   bottom: 0;
   z-index: 90;
   display: flex;
-  flex-direction: row-reverse; /* newest chat on the right */
+  flex-direction: row-reverse; /* round photos on the far right, open windows to their left */
   align-items: flex-end;
   gap: var(--space-3);
   pointer-events: none; /* the empty space doesn't block the page */
@@ -12,4 +12,12 @@
 
 .dock > * {
   pointer-events: auto;
+}
+
+/* Newest minimized chat at the bottom */
+.heads {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
 }

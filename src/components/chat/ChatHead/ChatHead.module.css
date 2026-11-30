@@ -1,0 +1,86 @@
+.head {
+  position: relative;
+}
+
+.open {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dropdown);
+  cursor: pointer;
+  transition: transform var(--motion-base) ease-out;
+}
+
+.open:hover {
+  transform: scale(1.06);
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Red like the Facebook bubble. Darker red so the white number passes contrast. */
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-link);
+  color: #fff;
+  font: var(--font-caption);
+  line-height: 22px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+/* Close button: appears on hover or keyboard focus, top-left of the bubble */
+.close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease-out;
+}
+
+.head:hover .close,
+.head:focus-within .close {
+  opacity: 1;
+}
+
+.close:hover {
+  background: var(--color-bg);
+  color: var(--color-body);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open {
+    transition: none;
+  }
+
+  .open:hover {
+    transform: none;
+  }
+}
