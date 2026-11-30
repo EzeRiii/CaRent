@@ -1,0 +1,15 @@
+.dock {
+  position: fixed;
+  right: var(--space-4);
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: row-reverse; /* newest chat on the right */
+  align-items: flex-end;
+  gap: var(--space-3);
+  pointer-events: none; /* the empty space doesn't block the page */
+}
+
+.dock > * {
+  pointer-events: auto;
+}

@@ -1,27 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiMenu, FiX, FiUser, FiLogOut } from 'react-icons/fi';
+import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useLoginPrompt } from '../../hooks/useLoginPrompt';
 import { ROUTES } from '../../constants/routePaths';
-import { useConversations } from '../../hooks/useConversations';
 import './Navbar.css';
 
 const NAV_LINKS = [
   { to: ROUTES.BROWSE, label: 'Browse' },
-  { to: ROUTES.INBOX, label: 'Inbox', requiresLogin: true, message: 'Log in to view your messages.', badge: true },
   { to: ROUTES.SAVED, label: 'Saved', requiresLogin: true, message: 'Log in to see your saved cars.' },
   { to: ROUTES.MY_LISTINGS, label: 'My Listings', requiresLogin: true, message: 'Log in to manage your listings.' },
 ];
 
 export default function Navbar() {
-  const {  unreadCount } = useConversations();
   const { user, logout } = useAuth();
   const { requireLogin } = useLoginPrompt();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const avatarRef = useRef(null); 
+  const avatarRef = useRef(null);
 
   // Close the avatar dropdown when clicking outside it
   useEffect(() => {
@@ -75,7 +73,7 @@ export default function Navbar() {
 
         <nav className={`navbar-menu ${open ? 'is-open' : ''}`}>
           <ul className="navbar-links">
-            {NAV_LINKS.map(({ to, label, requiresLogin, message, badge }) => (
+            {NAV_LINKS.map(({ to, label, requiresLogin, message }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -84,9 +82,6 @@ export default function Navbar() {
                   className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
                 >
                   {label}
-                  {badge && unreadCount > 0 && (
-                    <span className="navbar-badge">{unreadCount}</span>
-                  )}
                 </NavLink>
               </li>
             ))}
@@ -119,6 +114,8 @@ export default function Navbar() {
                 </Link>
               </>
             )}
+
+            <MessengerButton onNavigate={() => setOpen(false)} />
 
             <div className="navbar-avatar-wrap" ref={avatarRef}>
               <button
