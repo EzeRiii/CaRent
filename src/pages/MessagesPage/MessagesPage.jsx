@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { MdCloseFullscreen } from "react-icons/md";
 import ConversationList from "../../components/chat/ConversationList/ConversationList";
 import ChatWindow from "../../components/chat/ChatWindow/ChatWindow";
 import EmptyInbox from "../../components/chat/EmptyInbox/EmptyInbox";
@@ -12,6 +13,7 @@ import { LOAD_STATUS } from "../../constants/loadStatus";
 import { INBOX_FILTER } from "../../constants/chatConstants";
 import { useAuth } from "../../hooks/useAuth";
 import { useCars } from "../../hooks/useCars";
+import { useChatDock } from "../../hooks/useChatDock";
 import { useConversation } from "../../hooks/useConversation";
 import { useConversations } from "../../hooks/useConversations";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -38,6 +40,7 @@ export default function MessagesPage() {
   const { conversationId: routeConversationId } = useParams();
   const isMobile = useIsMobile();
   const { user } = useAuth();
+  const { canDock, minimizeToDock } = useChatDock();
   const {
     conversations,
     unreadCount,
@@ -103,7 +106,7 @@ export default function MessagesPage() {
 
   const hasConversations = conversations.length > 0;
 
-  // FIX: only the inbox itself is empty. A chat that is open but has no
+  // Only the inbox itself is empty. A chat that is open but has no
   // messages yet is not an empty inbox (new chats are hidden from the list).
   const isInboxEmpty =
     conversationsStatus === LOAD_STATUS.READY &&
@@ -186,6 +189,20 @@ export default function MessagesPage() {
               sending={sending}
               listingPath={buildPath.listing(conversation.carId)}
             />
+          )}
+
+          {/* Shrinks this chat into the bottom-right window and goes back to browsing.
+              Desktop only: phones have no dock. */}
+          {canDock && conversation && (
+            <button
+              type="button"
+              className={styles.minimize}
+              aria-label="Minimize to chat window"
+              title="Minimize to chat window"
+              onClick={() => minimizeToDock(conversation.id)}
+            >
+              <MdCloseFullscreen size={18} aria-hidden="true" />
+            </button>
           )}
         </section>
       </div>

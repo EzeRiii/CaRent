@@ -1,6 +1,8 @@
 import { useLocation } from "react-router-dom";
 import AppRouter from "./routes/AppRouter";
 import Navbar from "./components/layout/Navbar";
+import ChatDock from "./components/chat/ChatDock/ChatDock";
+import ChatDockProvider from "./context/ChatDockProvider";
 import LoginPromptProvider from "./context/LoginPromptProvider";
 import { ROUTES } from "./constants/routePaths";
 
@@ -12,10 +14,13 @@ export default function App() {
 
   return (
     <LoginPromptProvider>
-      <div className={pathname.startsWith(`${ROUTES.INBOX}/`) ? "chat-route" : undefined}>
-        {showNavbar && <Navbar />}
-        <AppRouter />
-      </div>
+      <ChatDockProvider>
+        <div className={pathname.startsWith(`${ROUTES.INBOX}/`) ? "chat-route" : undefined}>
+          {showNavbar && <Navbar />}
+          <AppRouter />
+        </div>
+        <ChatDock />
+      </ChatDockProvider>
     </LoginPromptProvider>
   );
 }

@@ -1,0 +1,12 @@
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-body);
+  font: var(--font-caption);
+}

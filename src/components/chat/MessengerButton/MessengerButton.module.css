@@ -1,0 +1,78 @@
+.wrapper {
+  position: relative;
+}
+
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-body);
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--motion-base) ease-out;
+}
+
+.button:hover {
+  background: var(--color-border);
+}
+
+.active,
+.active:hover {
+  background: var(--color-accent-soft);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Only the icon shows on desktop. The label appears in the mobile menu. */
+.label {
+  display: none;
+  font: var(--font-body-strong);
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-body);
+  font: var(--font-caption);
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+/* Matches the navbar's mobile breakpoint: a full-width row in the menu */
+@media (max-width: 860px) {
+  .button {
+    width: 100%;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+  }
+
+  .label {
+    display: inline;
+  }
+
+  .badge {
+    position: static;
+    margin-left: auto;
+    box-shadow: none;
+  }
+}
