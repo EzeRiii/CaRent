@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiUser, FiLogOut } from 'react-icons/fi';
+import { FiMenu, FiX, FiLogOut } from 'react-icons/fi';
 import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useLoginPrompt } from '../../hooks/useLoginPrompt';
@@ -40,10 +40,6 @@ export default function Navbar() {
   };
 
   const handleAvatarClick = () => {
-    if (!user) {
-      requireLogin('Log in to view your profile.');
-      return;
-    }
     setMenuOpen((o) => !o);
   };
 
@@ -118,19 +114,18 @@ export default function Navbar() {
 
             <MessengerButton onNavigate={() => setOpen(false)} />
 
+            {user && (
             <div className="navbar-avatar-wrap" ref={avatarRef}>
               <button
                 className="navbar-avatar"
                 onClick={handleAvatarClick}
-                aria-label="Account"
+                aria-label="Your account"
                 aria-expanded={menuOpen}
               >
-                {user?.photo_url ? (
+                {user.photo_url ? (
                   <img className="navbar-avatar-img" src={user.photo_url} alt="" />
-                ) : user ? (
-                  initial
                 ) : (
-                  <FiUser size={18} />
+                  initial
                 )}
               </button>
 
@@ -146,6 +141,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+            )}
           </div>
         </nav>
       </div>

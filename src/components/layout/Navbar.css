@@ -138,12 +138,13 @@
 
 .navbar-btn-outline {
   background: transparent;
-  color: var(--color-link);
-  border-color: var(--color-link);
+  color: var(--color-body);
+  border-color: transparent;
 }
 
 .navbar-btn-outline:hover {
-  background: var(--color-tint);
+  background: var(--color-hover);
+  color: var(--color-link);
 }
 
 .navbar-btn-solid {
