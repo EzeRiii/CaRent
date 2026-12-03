@@ -1,4 +1,5 @@
 import { getInitials } from "../../../utils/formatters";
+import MessageAttachment from "../MessageAttachment/MessageAttachment";
 import styles from "./MessageBubble.module.css";
 
 function formatTime(timestamp) {
@@ -20,7 +21,10 @@ export default function MessageBubble({ message, isMine, senderName }) {
         </span>
       )}
       <div className={styles.message}>
-        <p className={styles.bubble}>{message.text}</p>
+        <div className={styles.bubble}>
+          {message.attachment && <MessageAttachment attachment={message.attachment} />}
+          {message.text && <p className={styles.text}>{message.text}</p>}
+        </div>
         {time && <time className={styles.time}>{time}</time>}
       </div>
     </article>

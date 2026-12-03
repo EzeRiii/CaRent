@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MdClose, MdOpenInFull, MdRemove, MdSend } from "react-icons/md";
+import AttachmentButton from "../AttachmentButton/AttachmentButton";
+import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
 import ChatAvatar from "../ChatAvatar/ChatAvatar";
+import MessageAttachment from "../MessageAttachment/MessageAttachment";
+import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useConversation } from "../../../hooks/useConversation";
@@ -28,6 +32,7 @@ export default function ChatBox({ conversationId, minimized }) {
     send,
   } = useMessages(minimized ? null : conversation);
 
+  const attachment = useAttachment();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -51,12 +56,13 @@ export default function ChatBox({ conversationId, minimized }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (sending || !text.trim()) return;
+    if (sending || (!text.trim() && !attachment.file)) return;
     setSending(true);
     setError("");
     try {
-      await send(text);
+      await send(text, attachment.file);
       setText("");
+      attachment.clear();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -98,7 +104,7 @@ export default function ChatBox({ conversationId, minimized }) {
           key={message.id}
           className={`${styles.row} ${mine ? styles.mine : ""}`}
         >
-          <p
+          <div
             className={styles.bubble}
             title={
               message.createdAt
@@ -109,8 +115,11 @@ export default function ChatBox({ conversationId, minimized }) {
                 : undefined
             }
           >
-            {message.text}
-          </p>
+            {message.attachment && (
+              <MessageAttachment attachment={message.attachment} />
+            )}
+            {message.text && <p className={styles.text}>{message.text}</p>}
+          </div>
         </div>
       );
     });
@@ -198,13 +207,28 @@ export default function ChatBox({ conversationId, minimized }) {
             {body}
           </div>
 
-          {error && (
+          {(error || attachment.error) && (
             <p className={styles.error} role="alert">
-              {error}
+              {error || attachment.error}
             </p>
           )}
 
+          {attachment.file && (
+            <div className={styles.pending}>
+              <AttachmentPreview
+                file={attachment.file}
+                onRemove={attachment.clear}
+                disabled={sending}
+              />
+            </div>
+          )}
+
           <form className={styles.form} onSubmit={handleSubmit}>
+            <AttachmentButton
+              onPick={attachment.pick}
+              disabled={sending}
+              size={40}
+            />
             <input
               name="message"
               className={styles.input}
@@ -218,7 +242,7 @@ export default function ChatBox({ conversationId, minimized }) {
             <button
               type="submit"
               className={styles.send}
-              disabled={sending || !text.trim()}
+              disabled={sending || (!text.trim() && !attachment.file)}
               aria-label="Send message"
             >
               <MdSend size={20} aria-hidden="true" />

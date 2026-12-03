@@ -27,7 +27,7 @@ export function useMessages(conversation) {
   }, [conversationId, uid, unreadForMe]);
 
   const send = useCallback(
-    (text) => sendMessage(conversation, { uid }, text), // throws an Error with a readable message
+    (text, file) => sendMessage(conversation, { uid }, text, file), // throws an Error with a readable message
     [conversation, uid]
   );
 
