@@ -1,5 +1,6 @@
 import { MdSearch } from "react-icons/md";
 import { INBOX_FILTER } from "../../../constants/chatConstants";
+import { getChatCar } from "../../../utils/chatHelpers";
 import ConversationItem from "../ConversationItem/ConversationItem";
 import styles from "./ConversationList.module.css";
 
@@ -23,7 +24,7 @@ export default function ConversationList({
     const listing = carsById[conversation.carId];
     const text = [
       conversation.ownerName,
-      conversation.carModel,
+      getChatCar(conversation, listing).model,
       conversation.lastMessage,
       listing?.location,
     ].join(" ").toLowerCase();

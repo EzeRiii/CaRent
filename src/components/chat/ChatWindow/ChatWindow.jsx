@@ -6,7 +6,7 @@ import { QUICK_REPLIES } from "../../../constants/chatConstants";
 import { useAttachment } from "../../../hooks/useAttachment";
 import { useBookings } from "../../../hooks/useBookings";
 import { useTyping } from "../../../hooks/useTyping";
-import { getOtherPerson } from "../../../utils/chatHelpers";
+import { getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatDate, formatHostName } from "../../../utils/formatters";
 import FavoriteButton from "../../cars/FavoriteButton/FavoriteButton";
@@ -56,9 +56,7 @@ export default function ChatWindow({
   const booking = bookingForChat(bookings, conversation);
   const messagesRef = useRef(null);
   const ownerName = formatHostName(conversation.ownerName);
-  const model = conversation.carModel || listing?.model || "";
-  const photo = conversation.carPhotoUrl || listing?.photo_url;
-  const price = conversation.carPricePerDay ?? listing?.price_per_day;
+  const { model, photo, price } = getChatCar(conversation, listing);
 
   useEffect(() => {
     if (messagesRef.current) {

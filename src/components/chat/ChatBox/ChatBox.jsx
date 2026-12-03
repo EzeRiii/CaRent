@@ -9,6 +9,7 @@ import MessageAttachment from "../MessageAttachment/MessageAttachment";
 import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
 import { useBookings } from "../../../hooks/useBookings";
+import { useCar } from "../../../hooks/useCar";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useConversation } from "../../../hooks/useConversation";
 import { useMessages } from "../../../hooks/useMessages";
@@ -16,7 +17,7 @@ import { useTyping } from "../../../hooks/useTyping";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { QUICK_REPLY } from "../../../constants/chatDock";
 import { buildPath } from "../../../constants/routePaths";
-import { getOtherPerson } from "../../../utils/chatHelpers";
+import { getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatPrice } from "../../../utils/formatters";
 import { MAX_MESSAGE_LENGTH } from "../../../utils/validators";
@@ -37,6 +38,9 @@ export default function ChatBox({ conversationId, minimized }) {
   } = useMessages(minimized ? null : conversation);
 
   const attachment = useAttachment();
+  // The listing as it is now: the owner may have edited it since this chat was opened
+  const { car: liveCar } = useCar(conversation?.carId);
+  const chatCar = conversation ? getChatCar(conversation, liveCar) : null;
   const typing = useTyping(conversation, user.uid);
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
@@ -93,7 +97,7 @@ export default function ChatBox({ conversationId, minimized }) {
     body = (
       <div className={styles.intro}>
         <p>
-          Start a chat with {name} about the {conversation.carModel}.
+          Start a chat with {name} about the {chatCar.model}.
         </p>
         <button
           type="button"
@@ -193,19 +197,19 @@ export default function ChatBox({ conversationId, minimized }) {
               to={buildPath.listing(conversation.carId)}
               className={styles.car}
             >
-              {conversation.carPhotoUrl ? (
+              {chatCar.photo ? (
                 <img
                   className={styles.carPhoto}
-                  src={conversation.carPhotoUrl}
+                  src={chatCar.photo}
                   alt=""
                 />
               ) : (
                 <span className={styles.carPhoto} aria-hidden="true" />
               )}
               <span className={styles.carText}>
-                <span className={styles.carModel}>{conversation.carModel}</span>
+                <span className={styles.carModel}>{chatCar.model}</span>
                 <span className={styles.carPrice}>
-                  {formatPrice(conversation.carPricePerDay)} per day
+                  {formatPrice(chatCar.price)} per day
                 </span>
               </span>
             </Link>
