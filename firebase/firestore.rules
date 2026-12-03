@@ -123,7 +123,8 @@ service cloud.firestore {
       // Only the status can change, and only along these paths:
       //   pending  -> accepted | declined   (the owner)
       //   pending  -> cancelled             (the renter)
-      //   accepted -> cancelled             (either of them)
+      //   accepted -> cancelled | completed (either of them; "completed" = the car is back,
+      //                                      which is what lets the renter rate it)
       allow update: if signedIn()
         && request.auth.uid in resource.data.participants
         && onlyChanges(['status', 'updated_at'])
@@ -135,7 +136,7 @@ service cloud.firestore {
             && request.auth.uid == resource.data.renter_id
             && request.resource.data.status == 'cancelled')
           || (resource.data.status == 'accepted'
-            && request.resource.data.status == 'cancelled')
+            && request.resource.data.status in ['cancelled', 'completed'])
         );
 
       allow delete: if false;

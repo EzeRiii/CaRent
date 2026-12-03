@@ -20,7 +20,7 @@ Before publishing either file:
 |---|---|
 | Chat files | Storage: `chat-attachments/{conversationId}/{uid}/{file}` readable only by the two people in that chat. Firestore: messages may carry `attachment` `{ path, name, type, size }` and an empty `text` when there is a file |
 | "Is typing" | Firestore: a chat participant may update `typing` on the conversation |
-| Bookings | Firestore: `bookings/{id}`, readable by both people in it; the renter creates it as `pending`; the status then moves only `pending → accepted / declined` (owner), `pending → cancelled` (renter), `accepted → cancelled` (either) |
+| Bookings | Firestore: `bookings/{id}`, readable by both people in it; the renter creates it as `pending`; the status then moves only `pending → accepted / declined` (owner), `pending → cancelled` (renter), `accepted → cancelled` or `accepted → completed` (either; "completed" means the car is back and lets the renter rate it) |
 | Ratings | Firestore: signed-in users may change only `avg_rating` and `rating_count` on a car (the rating transaction does this) |
 
 ## Rules Playground checks
@@ -29,11 +29,12 @@ Before publishing either file:
 - A stranger reads `chat-attachments/{chat}/{uid}/file`: denied. Either person in the chat: allowed.
 - The renter creates a booking with `status: 'accepted'`: denied.
 - The renter accepts their own request: denied. The owner does: allowed.
+- Either person moves an accepted booking to `completed`: allowed. Moving a `pending` booking straight to `completed`: denied.
 - Anyone edits a booking's `total`: denied.
 
 ## Known limits
 
-- The rule that a renter must have a finished trip before rating is only checked in the app.
+- The rule that a renter must have a finished trip before rating is only checked in the app. A trip counts as finished when its return date has passed or either person marked it returned.
 - Download links for old chat files (sent before files moved under the conversation) are still
   public to anyone who has the link.
 - `users/{uid}` is public and holds the email. Move the email out if that matters.
