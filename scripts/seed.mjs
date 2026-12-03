@@ -1,4 +1,5 @@
 // Seeds Firestore with pseudo data: users, 20 cars, saved cars and sample chats.
+// Cars are unrated and share one created-at time, because that is all the app itself can create.
 //
 //   SEED_PASSWORD=<pick-one> node scripts/seed.mjs            write the data
 //   SEED_PASSWORD=<pick-one> node scripts/seed.mjs --clean    remove it again
@@ -27,6 +28,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 
@@ -118,9 +120,11 @@ const pickPhoto = (type, n) => {
   return pool[n % pool.length];
 };
 
+// Shaped exactly like createCar() in src/services/carService.js, so Firestore
+// rules written for the app accept it: always created available, unrated, with a
+// server timestamp. "Rented" cars are switched afterwards, like setCarStatus().
 function carDoc(row, i, owner) {
-  const [model, price, type, trans, fuel, seats, area, tag, description, status, ownerIdx] = row;
-  const rated = i % 4 !== 3;
+  const [model, price, type, trans, fuel, seats, area, tag, description, , ownerIdx] = row;
   return {
     model,
     price_per_day: price,
@@ -132,13 +136,13 @@ function carDoc(row, i, owner) {
     location: area,
     tag,
     photo_url: pickPhoto(type, i),
-    status,
-    available_from: status === "rented" ? Timestamp.fromMillis(NOW + (3 + i) * 24 * 3600_000) : null,
+    status: "available",
+    available_from: null,
     owner_id: owner.uid,
     owner_name: OWNERS[ownerIdx][1],
-    avg_rating: rated ? Math.round((4.3 + ((i * 7) % 7) / 10) * 10) / 10 : null,
-    rating_count: rated ? 6 + ((i * 11) % 40) : 0,
-    created_at: ago(1 + i * 1.5),
+    avg_rating: null,
+    rating_count: 0,
+    created_at: serverTimestamp(),
   };
 }
 
@@ -231,7 +235,11 @@ async function seed() {
     let count = 0;
     for (const [i, row] of CARS.entries()) {
       if (ownerKey(i) !== entry[0]) continue;
-      await put(doc(db, "cars", carId(i)), carDoc(row, i, users[entry[0]]));
+      const ref = doc(db, "cars", carId(i));
+      await put(ref, carDoc(row, i, users[entry[0]]));
+      if (row[9] === "rented") {
+        await updateDoc(ref, { status: "rented", available_from: Timestamp.fromMillis(NOW + (3 + i) * 24 * 3600_000) });
+      }
       count++;
     }
     console.log(`owner ${entry[0]}: profile + ${count} cars`);
