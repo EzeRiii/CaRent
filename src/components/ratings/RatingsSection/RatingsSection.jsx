@@ -7,10 +7,25 @@ const MAX_STARS = 5;
 
 // The "Ratings" card on the Listing detail page.
 //   avg, count   the listing's average rating and number of ratings
-//   ratings      [{ id, author_name, stars, comment, created_at }] (empty until
-//                the ratings backend exists)
+//   ratings      [{ id, author_name, stars, comment, created_at }]
 //   isOwner      owners can't rate their own car, so the rate controls are hidden
-export default function RatingsSection({ avg, count, ratings = [], isOwner }) {
+//   canRate      false disables the button
+//   hasRated     the user already rated, so the button says "Edit your rating"
+//   hint         why rating isn't possible yet (empty when it is)
+//   onRate       called when the button is pressed
+//   loadFailed   the comments couldn't be loaded; onRetry tries again
+export default function RatingsSection({
+  avg,
+  count,
+  ratings = [],
+  isOwner,
+  canRate = false,
+  hasRated = false,
+  hint = "",
+  onRate,
+  loadFailed = false,
+  onRetry,
+}) {
   return (
     <section className={styles.card} aria-labelledby="ratings-heading">
       <header className={styles.header}>
@@ -25,19 +40,20 @@ export default function RatingsSection({ avg, count, ratings = [], isOwner }) {
           <button
             type="button"
             className={styles.rate}
-            disabled
-            aria-describedby="ratings-rule"
+            disabled={!canRate}
+            onClick={onRate}
+            aria-describedby={hint ? "ratings-rule" : undefined}
           >
             <MdRateReview size={16} aria-hidden="true" />
-            Rate this car
+            {hasRated ? "Edit your rating" : "Rate this car"}
           </button>
         )}
       </header>
 
-      {!isOwner && (
+      {!isOwner && hint && (
         <p id="ratings-rule" className={styles.rule}>
           <MdInfoOutline size={16} aria-hidden="true" />
-          Message the owner first to leave a rating.
+          {hint}
         </p>
       )}
 
@@ -61,10 +77,17 @@ export default function RatingsSection({ avg, count, ratings = [], isOwner }) {
             </li>
           ))}
         </ul>
+      ) : loadFailed ? (
+        <p className={styles.empty}>
+          Couldn&apos;t load comments.{" "}
+          <button type="button" className={styles.retry} onClick={onRetry}>
+            Try again
+          </button>
+        </p>
       ) : (
         <p className={styles.empty}>
           {count
-            ? "Renters' comments will show here soon."
+            ? "No comments to show yet."
             : "No ratings yet. Renters who chat with the owner can rate this car."}
         </p>
       )}

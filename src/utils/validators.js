@@ -207,3 +207,26 @@ export function validateProfilePhoto(file) {
   if (file.size > MAX_PHOTO_MB * 1024 * 1024) return `Photo must be ${MAX_PHOTO_MB} MB or smaller.`;
   return "";
 }
+// ---- Ratings ----
+export const MAX_STARS = 5;
+export const MAX_RATING_COMMENT = 200;
+
+export function validateStars(stars) {
+  return Number.isInteger(stars) && stars >= 1 && stars <= MAX_STARS
+    ? ""
+    : "Choose a star rating.";
+}
+
+export function validateRatingComment(comment) {
+  return (comment ?? "").trim().length <= MAX_RATING_COMMENT
+    ? ""
+    : `Comment must be ${MAX_RATING_COMMENT} characters or less.`;
+}
+
+// values: { stars: number, comment: string }
+export function validateRatingForm({ stars, comment }) {
+  return collectErrors({
+    stars: validateStars(stars),
+    comment: validateRatingComment(comment),
+  });
+}

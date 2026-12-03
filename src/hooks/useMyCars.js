@@ -77,11 +77,12 @@ export function useMyCars() {
     (car) => changeStatus(car, CAR_STATUS.AVAILABLE),
     [changeStatus]
   );
+  // Also deletes the car's photo file from Storage
   const remove = useCallback(
     (car) =>
       runOnCar(
         car.id,
-        () => deleteCar(car.id),
+        () => deleteCar(car.id, car.photo_url),
         (cars) => cars.filter((c) => c.id !== car.id)
       ),
     [runOnCar]

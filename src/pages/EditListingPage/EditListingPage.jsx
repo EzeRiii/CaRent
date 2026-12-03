@@ -24,7 +24,7 @@ export default function EditListingPage() {
         title="Listing not found"
         text="It may have been removed by its owner."
         actionLabel="Back to my listings"
-        actionTo={ROUTES.MY_LISTINGS}
+        actionTo={ROUTES.PROFILE}
       />
     );
   } else if (!canEdit) {
