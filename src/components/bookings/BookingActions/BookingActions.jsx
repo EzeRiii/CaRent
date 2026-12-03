@@ -7,11 +7,12 @@ import { useBookings } from "../../../hooks/useBookings";
 import { canChangeStatus, formatDateRange, tripPhase } from "../../../utils/bookings";
 import styles from "./BookingActions.module.css";
 
-const { ACCEPTED, DECLINED, CANCELLED } = BOOKING_STATUS;
+const { ACCEPTED, DECLINED, CANCELLED, COMPLETED } = BOOKING_STATUS;
 
 // The buttons this person may press on a booking: Accept and Decline for the owner of a
-// pending request, Cancel for the renter (or either side once it is accepted).
-// Accepting happens straight away. Declining and cancelling ask first.
+// pending request, Cancel for the renter (or either side once it is accepted), and
+// Mark as returned for either side once the trip has started.
+// Accepting happens straight away. Declining, cancelling and returning ask first.
 export default function BookingActions({ booking }) {
   const { user } = useAuth();
   const { changeStatus } = useBookings();
@@ -22,9 +23,11 @@ export default function BookingActions({ booking }) {
   const can = (next) => canChangeStatus(booking, user.uid, next);
   // A trip that has started can't be cancelled from here
   const canCancel = can(CANCELLED) && tripPhase(booking) !== "active" && tripPhase(booking) !== "completed";
+  // Returning the car is what lets the renter rate it. Only a trip that has started can end.
+  const canReturn = can(COMPLETED) && tripPhase(booking) === "active";
   const canAccept = can(ACCEPTED);
   const canDecline = can(DECLINED);
-  if (!canAccept && !canDecline && !canCancel) return null;
+  if (!canAccept && !canDecline && !canCancel && !canReturn) return null;
 
   const run = async (next) => {
     setBusy(next);
@@ -51,6 +54,11 @@ export default function BookingActions({ booking }) {
       message: `${person} will be told you declined ${range} for the ${booking.carModel}.`,
       label: "Decline",
     },
+    [COMPLETED]: {
+      title: "Mark this trip as returned?",
+      message: `The ${booking.carModel} is back. The trip is marked completed and ${isOwner ? person : "you"} can rate the car. This can't be undone.`,
+      label: "Yes, returned",
+    },
     [CANCELLED]: {
       title: booking.status === ACCEPTED ? "Cancel this trip?" : "Cancel this request?",
       message: `${range} for the ${booking.carModel} will be cancelled and ${person} will be told.`,
@@ -69,6 +77,11 @@ export default function BookingActions({ booking }) {
         {canDecline && (
           <Button variant="secondary" disabled={Boolean(busy)} onClick={() => setConfirming(DECLINED)}>
             Decline
+          </Button>
+        )}
+        {canReturn && (
+          <Button disabled={Boolean(busy)} onClick={() => setConfirming(COMPLETED)}>
+            Mark as returned
           </Button>
         )}
         {canCancel && (

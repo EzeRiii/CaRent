@@ -143,6 +143,7 @@ const MESSAGE = {
   [BOOKING_STATUS.ACCEPTED]: (b) => `Booking accepted: ${summary(b)}.`,
   [BOOKING_STATUS.DECLINED]: (b) => `Booking declined: ${summary(b)}.`,
   [BOOKING_STATUS.CANCELLED]: (b) => `Booking cancelled: ${summary(b)}.`,
+  [BOOKING_STATUS.COMPLETED]: (b) => `Trip marked as returned: ${summary(b)}. You can now rate the car.`,
 };
 
 export async function setBookingStatus(booking, uid, next) {

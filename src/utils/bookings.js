@@ -55,7 +55,7 @@ export function overlaps(a, b) {
   return a.start_date < b.end_date && b.start_date < a.end_date;
 }
 
-// pending | declined | cancelled stay as they are. An accepted booking becomes
+// pending | declined | cancelled | completed stay as they are. An accepted booking becomes
 // upcoming, active or completed depending on today's date.
 export function tripPhase(booking, now = new Date()) {
   if (booking.status !== BOOKING_STATUS.ACCEPTED) return booking.status;
@@ -113,11 +113,15 @@ export function bookingForChat(bookings, conversation) {
 export function canChangeStatus(booking, uid, next) {
   const isOwner = uid === booking.owner_id;
   const isRenter = uid === booking.renter_id;
-  const { PENDING, ACCEPTED, DECLINED, CANCELLED } = BOOKING_STATUS;
+  const { PENDING, ACCEPTED, DECLINED, CANCELLED, COMPLETED } = BOOKING_STATUS;
   if (booking.status === PENDING) {
     if (next === ACCEPTED || next === DECLINED) return isOwner;
     if (next === CANCELLED) return isRenter;
   }
-  if (booking.status === ACCEPTED && next === CANCELLED) return isOwner || isRenter;
+  // Either of them can cancel an accepted trip, or mark it returned (the buttons only offer
+  // "returned" once the trip has started)
+  if (booking.status === ACCEPTED && (next === CANCELLED || next === COMPLETED)) {
+    return isOwner || isRenter;
+  }
   return false;
 }

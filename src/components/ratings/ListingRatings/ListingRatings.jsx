@@ -20,7 +20,9 @@ export default function ListingRatings({ car, isOwner }) {
 
   let hint = "";
   if (!user) hint = "Log in to rate a car after your trip.";
-  else if (!checking && !hasTrip) hint = "You can rate this car once your trip with the owner has ended.";
+  else if (!checking && !hasTrip) {
+    hint = "You can rate this car once your trip has ended. When the car is back, mark the trip as returned on the Bookings page.";
+  }
 
   const close = () => {
     setOpen(false);
