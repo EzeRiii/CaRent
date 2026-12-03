@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet, Link, Navigate } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestOnlyRoute from "./GuestOnlyRoute";
 import { ROUTES } from "../constants/routePaths";
@@ -16,16 +16,8 @@ import MyListingsPage from "../pages/MyListingsPage/MyListingsPage";
 import EditListingPage from "../pages/EditListingPage/EditListingPage";
 import ProfilePage from "../pages/ProfilePage/ProfilePage";
 import EditProfilePage from "../pages/EditProfilePage/EditProfilePage";
+import NotFoundPage from "../pages/NotFoundPage/NotFoundPage";
 import UserProfilePage from "../pages/UserProfilePage/UserProfilePage";
-
-function NotFound() {
-  return (
-    <div>
-      <h1>Page not found</h1>
-      <Link to={ROUTES.BROWSE}>Back to Browse</Link>
-    </div>
-  );
-}
 
 // Wraps a group of routes so the login check is written once
 function RequireLogin() {
@@ -72,7 +64,7 @@ export default function AppRouter() {
       </Route>
 
       {/* Anything else */}
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

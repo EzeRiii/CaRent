@@ -61,8 +61,8 @@ export default function HeroArt() {
       <span className={`${styles.chip} ${styles.chipThree}`}>Save your favorites</span>
 
       <div className={styles.chat}>
-        <span className={styles.bubbleIn}>Is it free this weekend?</span>
-        <span className={styles.bubbleOut}>Yes! Pickup at IT Park.</span>
+        <span className={styles.bubbleIn}>Is this one available?</span>
+        <span className={styles.bubbleOut}>Yes, let’s sort out pickup.</span>
       </div>
     </div>
   );

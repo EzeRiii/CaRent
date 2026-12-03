@@ -356,6 +356,27 @@
   outline-offset: 2px;
 }
 
+/* Slow / retry notice */
+.slow {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: var(--font-body-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 /* Steps */
 .steps {
   display: grid;
@@ -364,6 +385,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.step {
+  position: relative;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 64px;
+  right: calc(var(--space-4) * -1);
+  border-top: 2px dashed var(--color-border);
 }
 
 .stepIcon {
@@ -426,7 +460,7 @@
   font: var(--font-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--color-cream);
 }
 
 .hostTitle {
@@ -555,6 +589,23 @@ li:nth-child(4) > .typeTile::before { background: var(--color-accent-soft); }
   transform: translateY(-2px);
 }
 
+/* Areas */
+.tileAreas {
+  display: flex;
+  flex-direction: column;
+}
+
+.areasText {
+  max-width: 54ch;
+  margin: calc(var(--space-2) * -1) 0 var(--space-4);
+  color: var(--color-muted);
+}
+
+.areasAll {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 /* Saved */
 .tileSaved {
   display: flex;
@@ -641,13 +692,16 @@ li:nth-child(4) > .typeTile::before { background: var(--color-accent-soft); }
 }
 
 @media (max-width: 640px) {
+  .step::after {
+    display: none;
+  }
+
   .search {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .tileSteps, .tileTypes, .tileAreas, .tileHost, .tileSaved, .tileCars { grid-column: span 6; }
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cars { grid-template-columns: minmax(0, 1fr); }
   .cars > li:nth-child(2) { display: none; }
   .tileHead { flex-direction: column; gap: 0; }

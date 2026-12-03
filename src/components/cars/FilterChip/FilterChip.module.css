@@ -39,6 +39,14 @@
   border-color: var(--color-text);
 }
 
+/* "Any" is the default, so it should read as resting, not as an active filter */
+.neutral,
+.neutral:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chip {
     transition: none;

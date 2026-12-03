@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FiSearch,
@@ -14,6 +14,7 @@ import HeroArt from "../../components/home/HeroArt";
 import Button from "../../components/common/Button/Button";
 import CarCard from "../../components/cars/CarCard/CarCard";
 import SkeletonCard from "../../components/cars/SkeletonCard/SkeletonCard";
+import ErrorState from "../../components/common/ErrorState/ErrorState";
 import { LogoMark } from "../../components/brand/Logo";
 import { useAuth } from "../../hooks/useAuth";
 import { useCars } from "../../hooks/useCars";
@@ -23,7 +24,7 @@ import { buildPath, ROUTES } from "../../constants/routePaths";
 import { AUTH_REASON, AUTH_REASON_TEXT } from "../../constants/authReasons";
 import { LOAD_STATUS } from "../../constants/loadStatus";
 import { CAR_STATUS } from "../../constants/carStatus";
-import { ANY, CAR_TYPE_OPTIONS, FILTER_PARAM, PICKUP_AREAS } from "../../constants/carFilters";
+import { ANY, CAR_TYPE_OPTIONS, FILTER_PARAM, PICKUP_AREAS, SLOW_LOADING_MS } from "../../constants/carFilters";
 import styles from "./HomePage.module.css";
 
 const FEATURED_COUNT = 3;
@@ -43,7 +44,7 @@ export default function HomePage() {
   const location = useLocation();
   const { isLoggedIn, loading: authLoading } = useAuth();
   const { requireLogin } = useLoginPrompt();
-  const { cars, status } = useCars();
+  const { cars, status, retry, attempt } = useCars();
   const { favoriteIds, toggleFavorite } = useFavorites();
   const [query, setQuery] = useState("");
   const [area, setArea] = useState(ANY);
@@ -80,7 +81,17 @@ export default function HomePage() {
     if (!requireLogin(message)) e.preventDefault();
   };
 
+  // "Still loading…" if listings take more than a few seconds
+  const [slowAttempt, setSlowAttempt] = useState(null);
+  useEffect(() => {
+    if (status !== LOAD_STATUS.LOADING) return undefined;
+    const timer = setTimeout(() => setSlowAttempt(attempt), SLOW_LOADING_MS);
+    return () => clearTimeout(timer);
+  }, [status, attempt]);
+
   const loading = status === LOAD_STATUS.LOADING;
+  const slow = loading && slowAttempt === attempt;
+  const failed = status === LOAD_STATUS.ERROR;
   const showFeatured = loading || (status === LOAD_STATUS.READY && featured.length > 0);
 
   return (
@@ -181,7 +192,12 @@ export default function HomePage() {
       {/* ---------- Bento: everything at a glance ---------- */}
       <section className={styles.bento} aria-label="Explore CaRent">
         <article className={`${styles.tile} ${styles.tileSteps}`}>
-          <h2 className={styles.tileTitle}>How it works</h2>
+          <div className={styles.tileHead}>
+            <h2 className={styles.tileTitle}>How it works</h2>
+            <Link to={ROUTES.BROWSE} className={styles.viewAll}>
+              Start browsing <FiArrowRight aria-hidden="true" />
+            </Link>
+          </div>
           <ol className={styles.steps}>
             {STEPS.map(({ Icon, title, text }, i) => (
               <li key={title} className={styles.step}>
@@ -229,7 +245,17 @@ export default function HomePage() {
               See all cars <FiArrowRight aria-hidden="true" />
             </Link>
           </div>
-          {showFeatured ? (
+          {slow && (
+            <p className={styles.slow} role="status">
+              Still loading… this is taking longer than usual.{" "}
+              <button type="button" className={styles.retry} onClick={retry}>
+                Try again
+              </button>
+            </p>
+          )}
+          {failed ? (
+            <ErrorState onRetry={retry} message="Couldn't load listings right now. Check your connection and try again." />
+          ) : showFeatured ? (
             <ul className={styles.cars} aria-busy={loading || undefined}>
               {loading
                 ? Array.from({ length: FEATURED_COUNT }, (_, i) => (
@@ -255,6 +281,9 @@ export default function HomePage() {
 
         <article className={`${styles.tile} ${styles.tileAreas}`}>
           <h2 className={styles.tileTitle}>Pick up where it suits you</h2>
+          <p className={styles.areasText}>
+            Owners list a pickup area, so you can start your search near work, home or the airport.
+          </p>
           <ul className={styles.areas}>
             {PICKUP_AREAS.filter((a) => a.value !== "other").map((a) => (
               <li key={a.value}>
@@ -264,6 +293,9 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <Link to={ROUTES.BROWSE} className={`${styles.viewAll} ${styles.areasAll}`}>
+            Search every area <FiArrowRight aria-hidden="true" />
+          </Link>
         </article>
 
         <article className={`${styles.tile} ${styles.tileSaved}`}>
