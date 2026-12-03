@@ -195,31 +195,66 @@ async function signInAs([key, name], create = true) {
   }
 }
 
+// Deletes one document; a refusal is reported and skipped, not fatal.
+async function del(ref) {
+  try {
+    await deleteDoc(ref);
+    return true;
+  } catch (error) {
+    console.warn(`  skipped "${ref.path}": ${error.code ?? error.message}`);
+    return false;
+  }
+}
+
+// Runs a query; a refusal is reported and treated as "nothing found".
+async function list(q, label) {
+  try {
+    return (await getDocs(q)).docs;
+  } catch (error) {
+    console.warn(`  could not read ${label}: ${error.code ?? error.message}`);
+    return [];
+  }
+}
+
 async function clean() {
   for (const entry of [...OWNERS, ...RENTERS]) {
     const user = await signInAs(entry, false).catch(() => null);
     if (!user) continue;
+    console.log(`${entry[0]}:`);
 
-    const carsSnap = await getDocs(query(collection(db, "cars"), where("owner_id", "==", user.uid)));
-    for (const d of carsSnap.docs) if (d.id.startsWith(ID_PREFIX)) await deleteDoc(d.ref);
+    let skipped = 0;
+    const track = async (ref) => ((await del(ref)) ? 0 : skipped++);
 
-    const chats = new Map();
-    for (const field of ["owner_id", "renter_id"]) {
-      const snap = await getDocs(query(collection(db, "conversations"), where(field, "==", user.uid)));
-      for (const d of snap.docs) if (d.id.startsWith(ID_PREFIX)) chats.set(d.id, d.ref);
-    }
-    for (const [id, ref] of chats) {
-      const msgs = await getDocs(collection(db, "conversations", id, "messages"));
-      // each message can only be removed by... the rules decide; skip what is refused
-      for (const m of msgs.docs) await deleteDoc(m.ref).catch((e) => console.warn("skip message", id, e.code));
-      await deleteDoc(ref).catch((e) => console.warn("skip chat", id, e.code));
+    for (const d of await list(query(collection(db, "cars"), where("owner_id", "==", user.uid)), "cars")) {
+      if (d.id.startsWith(ID_PREFIX)) await track(d.ref);
     }
 
-    const favs = await getDocs(collection(db, "users", user.uid, "favorites"));
-    for (const f of favs.docs) if (f.id.startsWith(ID_PREFIX)) await deleteDoc(f.ref);
-    await deleteDoc(doc(db, "users", user.uid)).catch(() => {});
-    await deleteUser(user).catch((e) => console.warn("could not delete account", entry[0], e.code));
-    console.log("removed", entry[0]);
+    // Same query the app uses for the inbox, so the rules accept it
+    const chats = await list(
+      query(collection(db, "conversations"), where("participants", "array-contains", user.uid)),
+      "chats",
+    );
+    for (const chat of chats) {
+      if (!chat.id.startsWith(ID_PREFIX)) continue;
+      for (const m of await list(collection(db, "conversations", chat.id, "messages"), `messages of ${chat.id}`)) {
+        await track(m.ref);
+      }
+      await track(chat.ref);
+    }
+
+    for (const f of await list(collection(db, "users", user.uid, "favorites"), "saved cars")) {
+      if (f.id.startsWith(ID_PREFIX)) await track(f.ref);
+    }
+
+    if (skipped > 0) {
+      console.warn(`  ${skipped} item(s) were refused by your rules, so the account and profile were kept.`);
+      continue;
+    }
+    await track(doc(db, "users", user.uid));
+    await deleteUser(user).then(
+      () => console.log("  removed"),
+      (e) => console.warn("  could not delete the login:", e.code),
+    );
   }
   console.log("Done.");
 }
