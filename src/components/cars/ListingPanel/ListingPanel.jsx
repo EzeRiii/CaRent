@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   MdChatBubbleOutline,
+  MdEvent,
   MdChevronRight,
   MdEdit,
   MdEventAvailable,
@@ -11,6 +12,8 @@ import {
   MdSchedule,
 } from "react-icons/md";
 import Button from "../../common/Button/Button";
+import BookingStatusBadge from "../../bookings/BookingStatusBadge/BookingStatusBadge";
+import { formatDateRange } from "../../../utils/bookings";
 import StatusBadge from "../StatusBadge/StatusBadge";
 import SpecTiles from "../SpecTiles/SpecTiles";
 import RatingSummary from "../../ratings/RatingSummary/RatingSummary";
@@ -30,6 +33,9 @@ import styles from "./ListingPanel.module.css";
 //   ownerPhotoUrl  the owner's profile photo ("" shows their initials)
 //   saved          true when the viewer has this car in Saved
 //   onToggleSave   called when the Save button is clicked
+//   onBook         called when "Request to book" is clicked
+//   booking        the viewer's open request or trip for this car, if any
+//   bookingPath    where that booking can be managed
 //   onMessage      called when "Is this still available?" is clicked
 //   messaging      true while the chat is opening
 //   onCopyLink     called when "Copy link" is clicked
@@ -42,6 +48,9 @@ export default function ListingPanel({
   ownerPhotoUrl = "",
   saved,
   onToggleSave,
+  onBook,
+  booking,
+  bookingPath,
   onMessage,
   messaging,
   onCopyLink,
@@ -112,7 +121,27 @@ export default function ListingPanel({
           </>
         ) : (
           <>
-            <Button onClick={onMessage} loading={messaging} className={styles.fullWidth}>
+            {booking ? (
+              <Link to={bookingPath} className={styles.booking}>
+                <MdEvent size={18} aria-hidden="true" />
+                <span className={styles.bookingText}>
+                  <span className={styles.bookingLabel}>Your booking</span>
+                  {formatDateRange(booking.start_date, booking.end_date)}
+                </span>
+                <BookingStatusBadge booking={booking} />
+              </Link>
+            ) : (
+              <Button onClick={onBook} className={styles.fullWidth}>
+                <MdEvent size={18} aria-hidden="true" />
+                Request to book
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={onMessage}
+              loading={messaging}
+              className={styles.fullWidth}
+            >
               <MdChatBubbleOutline size={18} aria-hidden="true" />
               Is this still available?
             </Button>

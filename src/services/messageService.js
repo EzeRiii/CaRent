@@ -1,6 +1,6 @@
 import {
   collection, doc, getDoc, setDoc, updateDoc, writeBatch,
-  query, where, orderBy, limit, onSnapshot, increment, serverTimestamp,
+  query, where, orderBy, limit, onSnapshot, increment, serverTimestamp, deleteField,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { validateAttachment, validateMessage } from "../utils/validators";
@@ -32,13 +32,25 @@ function toConversation(id, data) {
     lastSenderId: data.last_sender_id,
     lastMessageAt: toMillis(data.last_message_at),
     unread: data.unread ?? {},
+    // when each person last typed (ms), e.g. { [uid]: 1733300000000 }
+    typing: Object.fromEntries(
+      Object.entries(data.typing ?? {}).map(([uid, at]) => [uid, toMillis(at)]),
+    ),
   };
 }
 
+const ATTACHMENT_PREFIX = "chat-attachments/";
+
+// New attachments have a storage `path` (the link is fetched when shown, and only the two
+// people in the chat can get one). Older ones have a public `url`. Anything else, such as
+// a hand-edited script link, is dropped.
 function toAttachment(data) {
-  // Only https links are shown, so a hand-edited message can't plant a script link
-  if (typeof data?.url !== "string" || !data.url.startsWith("https://")) return null;
-  return { url: data.url, name: data.name ?? "File", type: data.type ?? "", size: data.size ?? 0 };
+  const path =
+    typeof data?.path === "string" && data.path.startsWith(ATTACHMENT_PREFIX) ? data.path : "";
+  const url =
+    typeof data?.url === "string" && data.url.startsWith("https://") ? data.url : "";
+  if (!path && !url) return null;
+  return { path, url, name: data.name ?? "File", type: data.type ?? "", size: data.size ?? 0 };
 }
 
 function toMessage(id, data) {
@@ -113,7 +125,7 @@ export async function sendMessage(conversation, sender, text, file = null) {
   const messageRef = doc(collection(conversationRef, MESSAGES));
 
   // Upload first so a message never points at a file that isn't there
-  const url = file ? await uploadChatAttachment(file) : "";
+  const path = file ? await uploadChatAttachment(file, conversation.id) : "";
 
   try {
     // One batch: the message and the chat summary save together or not at all
@@ -121,7 +133,7 @@ export async function sendMessage(conversation, sender, text, file = null) {
     batch.set(messageRef, {
       sender_id: sender.uid,
       text: trimmed,
-      ...(file && { attachment: { url, name: file.name, type: file.type, size: file.size } }),
+      ...(file && { attachment: { path, name: file.name, type: file.type, size: file.size } }),
       created_at: serverTimestamp(),
     });
     batch.update(conversationRef, {
@@ -133,9 +145,16 @@ export async function sendMessage(conversation, sender, text, file = null) {
     await batch.commit();
   } catch (err) {
     console.error(err);
-    if (url) deletePhotoByUrl(url); // don't leave an unused upload behind
+    if (path) deletePhotoByUrl(path); // don't leave an unused upload behind
     throw new Error("Message not sent. Please try again.", { cause: err });
   }
+}
+
+// Lets the other person see "is typing…". Best effort: it never throws and never blocks sending.
+export function setTyping(conversationId, uid, typing) {
+  return updateDoc(doc(db, CONVERSATIONS, conversationId), {
+    [`typing.${uid}`]: typing ? serverTimestamp() : deleteField(),
+  }).catch(() => {});
 }
 
 export async function markAsRead(conversationId, uid) {

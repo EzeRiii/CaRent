@@ -1,8 +1,8 @@
 # CaRent
 
-A car rental listing board. Car owners post vehicles for rent, and renters browse what is available and message the owner. The flow is meant to feel familiar to people who use Facebook Marketplace.
+A car rental listing board. Car owners post vehicles for rent, and renters browse what is available, message the owner, and ask to book it for their dates. The flow is meant to feel familiar to people who use Facebook Marketplace.
 
-CaRent does **not** handle payments or bookings. Owner and renter chat in the app and decide the rest between themselves.
+CaRent does **not** handle payments. A booking is a request the owner accepts or declines, with the dates and total price shown. Owner and renter agree on pick-up and payment in the chat.
 
 ## Features
 
@@ -12,8 +12,10 @@ CaRent does **not** handle payments or bookings. Owner and renter chat in the ap
 | View listing details | Everyone |
 | Register, log in, log out | Everyone |
 | Post, edit, delete, and mark a car as rented or available | Logged-in users (on their own listings) |
-| Chat with a car owner ("Is this still available?") | Logged-in users |
-| Rate a listing (1 to 5 stars + comment) | Logged-in users who chatted with the owner |
+| Chat with a car owner ("Is this still available?"), with photos, PDFs and Word files, "Seen" and "is typing" | Logged-in users |
+| Request to book a car for a range of dates | Logged-in users (not on their own listings) |
+| Accept, decline or cancel booking requests, on the Bookings page or in the chat | The owner and the renter of that booking |
+| Rate a listing (1 to 5 stars + comment) | Logged-in users whose booked trip on that car has ended |
 | Save listings | Logged-in users |
 
 **Roles:** Guest and Registered User. There is no separate owner or renter account. A user is the "owner" of any listing that has their ID.
@@ -88,6 +90,7 @@ VITE_FIREBASE_APP_ID=
 ## Project Structure
 
 ```
+firebase/          Reference Firestore and Storage rules, and notes (see firebase/README.md)
 src/
 ├── assets/images/     Logos, hero images, placeholders
 ├── components/        Reusable UI pieces (display only)

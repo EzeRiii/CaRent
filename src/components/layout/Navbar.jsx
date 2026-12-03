@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiMenu, FiX, FiLogOut } from 'react-icons/fi';
 import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
+import { useBookings } from '../../hooks/useBookings';
 import { useLoginPrompt } from '../../hooks/useLoginPrompt';
 import { ROUTES } from '../../constants/routePaths';
 import Logo from '../brand/Logo';
@@ -11,12 +12,14 @@ import './Navbar.css';
 const NAV_LINKS = [
   { to: ROUTES.BROWSE, label: 'Browse' },
   { to: ROUTES.SAVED, label: 'Saved', requiresLogin: true, message: 'Log in to see your saved cars.' },
+  { to: ROUTES.BOOKINGS, label: 'Bookings', requiresLogin: true, message: 'Log in to see your bookings.' },
   { to: ROUTES.PROFILE, label: 'Profile', requiresLogin: true, message: 'Log in to view your profile.' },
 ];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { requireLogin } = useLoginPrompt();
+  const { pendingRequests } = useBookings();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,6 +82,11 @@ export default function Navbar() {
                   className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
                 >
                   {label}
+                  {to === ROUTES.BOOKINGS && user && pendingRequests > 0 && (
+                    <span className="navbar-badge" role="img" aria-label={`${pendingRequests} new requests`}>
+                      {pendingRequests > 9 ? '9+' : pendingRequests}
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}

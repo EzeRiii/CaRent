@@ -1,20 +1,22 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "./useAuth";
-import { useConversation } from "./useConversation";
-import { buildConversationId } from "../services/messageService";
+import { useBookings } from "./useBookings";
 import { removeRating, saveRating } from "../services/ratingService";
 import { LOAD_STATUS } from "../constants/loadStatus";
+import { completedTripsFor } from "../utils/bookings";
 
 // car: the listing being viewed ({ id, owner_id, ... }).
+// A renter can rate a car once a trip they booked on it has ended.
 export function useRateCar(car) {
   const { user } = useAuth();
+  const { bookings, status: bookingsStatus } = useBookings();
   const isOwner = Boolean(user) && user.uid === car.owner_id;
 
-  // A renter can rate once they have messaged the owner about this car
-  const chatId = user && !isOwner ? buildConversationId(car.id, user.uid) : null;
-  const { conversation, status: chatStatus } = useConversation(chatId);
-  const hasChatted = Boolean(conversation?.lastMessage);
-  const checking = Boolean(chatId) && chatStatus === LOAD_STATUS.LOADING;
+  const hasTrip = useMemo(
+    () => Boolean(user) && !isOwner && completedTripsFor(bookings, car.id, user.uid).length > 0,
+    [bookings, car.id, user, isOwner],
+  );
+  const checking = Boolean(user) && !isOwner && bookingsStatus === LOAD_STATUS.LOADING;
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -43,5 +45,5 @@ export function useRateCar(car) {
   );
   const clearError = useCallback(() => setError(""), []);
 
-  return { isOwner, hasChatted, checking, saving, error, submit, remove, clearError };
+  return { isOwner, hasTrip, checking, saving, error, submit, remove, clearError };
 }

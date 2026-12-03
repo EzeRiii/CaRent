@@ -1,0 +1,50 @@
+// REFERENCE RULES, written from what the app uploads and reads.
+// They are not a copy of the live rules. Compare with the Firebase console before
+// publishing. See firebase/README.md.
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Car photos: shown to everyone, written only into your own folder
+    match /car-photos/{uid}/{file} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024 && isImage();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /profile-photos/{uid}/{file} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024 && isImage();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Files shared in a chat: only the two people in that chat can open them.
+    // The folder is named after the conversation, and this looks up its participants,
+    // so the conversation must exist before a file is uploaded (the app guarantees that).
+    match /chat-attachments/{conversationId}/{uid}/{file} {
+      function inChat() {
+        return signedIn()
+          && request.auth.uid in firestore.get(
+               /databases/(default)/documents/conversations/$(conversationId)).data.participants;
+      }
+
+      allow read: if inChat();
+      allow create: if inChat() && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+             'image/(jpeg|png|webp)|application/pdf|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

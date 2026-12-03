@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MdClose, MdOpenInFull, MdRemove, MdSend } from "react-icons/md";
+import BookingBanner from "../../bookings/BookingBanner/BookingBanner";
 import AttachmentButton from "../AttachmentButton/AttachmentButton";
 import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
 import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import MessageAttachment from "../MessageAttachment/MessageAttachment";
 import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
+import { useBookings } from "../../../hooks/useBookings";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useConversation } from "../../../hooks/useConversation";
 import { useMessages } from "../../../hooks/useMessages";
+import { useTyping } from "../../../hooks/useTyping";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { QUICK_REPLY } from "../../../constants/chatDock";
 import { buildPath } from "../../../constants/routePaths";
 import { getOtherPerson } from "../../../utils/chatHelpers";
+import { bookingForChat } from "../../../utils/bookings";
 import { formatPrice } from "../../../utils/formatters";
 import { MAX_MESSAGE_LENGTH } from "../../../utils/validators";
 import styles from "./ChatBox.module.css";
@@ -33,6 +37,9 @@ export default function ChatBox({ conversationId, minimized }) {
   } = useMessages(minimized ? null : conversation);
 
   const attachment = useAttachment();
+  const typing = useTyping(conversation, user.uid);
+  const { bookings } = useBookings();
+  const booking = bookingForChat(bookings, conversation);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +49,7 @@ export default function ChatBox({ conversationId, minimized }) {
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages.length, minimized]);
+  }, [messages.length, minimized, typing.otherTyping]);
 
   const other = conversation ? getOtherPerson(conversation, user.uid) : null;
   const name = other?.name ?? "Chat";
@@ -59,6 +66,7 @@ export default function ChatBox({ conversationId, minimized }) {
     if (sending || (!text.trim() && !attachment.file)) return;
     setSending(true);
     setError("");
+    typing.stop();
     try {
       await send(text, attachment.file);
       setText("");
@@ -97,6 +105,10 @@ export default function ChatBox({ conversationId, minimized }) {
       </div>
     );
   } else {
+    // "Seen" goes under my latest message once the other person has opened the chat
+    const last = messages[messages.length - 1];
+    const seenId =
+      last.senderId === user.uid && (conversation.unread?.[other.id] ?? 0) === 0 ? last.id : null;
     body = messages.map((message) => {
       const mine = message.senderId === user.uid;
       return (
@@ -120,6 +132,7 @@ export default function ChatBox({ conversationId, minimized }) {
             )}
             {message.text && <p className={styles.text}>{message.text}</p>}
           </div>
+          {message.id === seenId && <span className={styles.seen}>Seen</span>}
         </div>
       );
     });
@@ -129,6 +142,7 @@ export default function ChatBox({ conversationId, minimized }) {
     <section
       className={`${styles.box} ${minimized ? styles.minimized : ""}`}
       aria-label={`Chat with ${name}`}
+      {...(sending ? {} : attachment.dropProps)}
     >
       <header className={styles.header}>
         <button
@@ -197,6 +211,8 @@ export default function ChatBox({ conversationId, minimized }) {
             </Link>
           )}
 
+          <BookingBanner booking={booking} compact />
+
           <div
             className={styles.messages}
             ref={listRef}
@@ -205,6 +221,7 @@ export default function ChatBox({ conversationId, minimized }) {
             aria-label="Messages"
           >
             {body}
+            {typing.otherTyping && <p className={styles.typing}>{name} is typing…</p>}
           </div>
 
           {(error || attachment.error) && (
@@ -233,7 +250,11 @@ export default function ChatBox({ conversationId, minimized }) {
               name="message"
               className={styles.input}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (e.target.value.trim()) typing.notify();
+                else typing.stop();
+              }}
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Aa"
               aria-label="Write a message"

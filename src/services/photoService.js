@@ -41,12 +41,32 @@ export function uploadProfilePhoto(file) {
   return uploadPhoto(PROFILE_PHOTO_FOLDER, file);
 }
 
-// A file shared in a chat (photo, PDF or Word). Same path rule as the photos above.
-export function uploadChatAttachment(file) {
-  return uploadPhoto(ATTACHMENT_FOLDER, file, ATTACHMENT_ERROR);
+// A file shared in a chat (photo, PDF or Word). It is stored under the conversation, so the
+// storage rules can limit it to the two people in that chat. Returns the file's storage
+// path (not a link): ask for a link with getChatAttachmentUrl when it needs to be shown.
+export async function uploadChatAttachment(file, conversationId) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error(LOGIN_ERROR);
+
+  const extension = EXTENSIONS[file.type] ?? "bin";
+  const path = `${ATTACHMENT_FOLDER}/${conversationId}/${uid}/${crypto.randomUUID()}.${extension}`;
+
+  try {
+    await uploadBytes(ref(storage, path), file, { contentType: file.type });
+    return path;
+  } catch (error) {
+    console.error(error);
+    throw new Error(ATTACHMENT_ERROR, { cause: error });
+  }
 }
 
-// Best effort: never throws. Links that aren't ours (sample cars) are ignored.
+// A link to a chat file. Only works for the two people in that chat.
+export function getChatAttachmentUrl(path) {
+  return getDownloadURL(ref(storage, path));
+}
+
+// Best effort: never throws. Takes a link or a storage path. Links that aren't ours
+// (sample cars) are ignored.
 export async function deletePhotoByUrl(url) {
   if (!url) return;
   try {

@@ -10,7 +10,8 @@ function formatTime(timestamp) {
   });
 }
 
-export default function MessageBubble({ message, isMine, senderName }) {
+// seen: show "Seen" under this message (the viewer's latest one, once the other person read it)
+export default function MessageBubble({ message, isMine, senderName, seen = false }) {
   const time = formatTime(message.createdAt);
 
   return (
@@ -25,7 +26,12 @@ export default function MessageBubble({ message, isMine, senderName }) {
           {message.attachment && <MessageAttachment attachment={message.attachment} />}
           {message.text && <p className={styles.text}>{message.text}</p>}
         </div>
-        {time && <time className={styles.time}>{time}</time>}
+        {(time || seen) && (
+          <span className={styles.meta}>
+            {time && <time className={styles.time}>{time}</time>}
+            {seen && <span className={styles.seen}>Seen</span>}
+          </span>
+        )}
       </div>
     </article>
   );

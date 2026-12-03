@@ -88,7 +88,7 @@ export default function RatingsSection({
         <p className={styles.empty}>
           {count
             ? "No comments to show yet."
-            : "No ratings yet. Renters who chat with the owner can rate this car."}
+            : "No ratings yet. Renters can rate this car once their trip has ended."}
         </p>
       )}
     </section>
