@@ -1,0 +1,85 @@
+.footer {
+  padding: var(--space-10) var(--space-10) var(--space-6);
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font: var(--font-body);
+}
+
+.inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 340px;
+}
+
+.tag {
+  margin: 0;
+  color: rgba(250, 246, 238, 0.72);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-cream);
+  font: var(--font-body-strong);
+  text-decoration: none;
+  background: linear-gradient(var(--color-primary), var(--color-primary)) 0 calc(50% + 12px) / 0 2px no-repeat;
+  transition: background-size var(--motion-slow) var(--ease-out), color var(--motion-base) ease-out;
+}
+
+.links a:hover {
+  color: var(--color-primary);
+  background-size: 100% 2px;
+}
+
+.links a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  max-width: var(--content-max);
+  margin: var(--space-8) auto 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(250, 246, 238, 0.14);
+  font: var(--font-small);
+  color: rgba(250, 246, 238, 0.65);
+}
+
+.wave {
+  width: 120px;
+  height: 10px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding-inline: var(--space-6);
+  }
+}

@@ -1,0 +1,61 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+  padding: var(--space-8) var(--space-6);
+  background:
+    radial-gradient(50% 60% at 80% 10%, rgba(239, 177, 29, 0.25), transparent 70%),
+    var(--color-cream);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  text-align: center;
+}
+
+.mark {
+  display: flex;
+  margin-bottom: var(--space-4);
+  animation: wobble 4s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+
+.code {
+  margin: 0;
+  font: 800 72px / 1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--color-crimson);
+}
+
+.title {
+  margin: var(--space-2) 0 var(--space-3);
+  font: var(--font-heading-lg);
+  color: var(--color-ink);
+}
+
+.text {
+  margin: 0 0 var(--space-6);
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+  }
+}

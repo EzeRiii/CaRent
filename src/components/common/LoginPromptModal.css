@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(17, 24, 39, 0.55);
+  background: var(--color-scrim);
 }
 
 .lp-modal {
@@ -14,27 +14,31 @@
   width: 100%;
   max-width: 400px;
   padding: 36px 28px 24px;
-  background: #ffffff;
-  border-radius: 20px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-dropdown);
 }
 
 .lp-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 8px;
+  right: 8px;
   display: flex;
-  padding: 6px;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
   background: none;
   border: none;
-  border-radius: 50%;
-  color: #6b7280;
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
   cursor: pointer;
 }
 
 .lp-close:hover {
-  background: #f6f3ec;
+  background: var(--color-hover);
 }
 
 .lp-icon {
@@ -45,19 +49,19 @@
   height: 56px;
   margin-bottom: 14px;
   border-radius: 50%;
-  background: #fdeee8;
-  color: #e5400f;
+  background: var(--color-tint);
+  color: var(--color-link);
 }
 
 .lp-modal h2 {
   margin: 0 0 8px;
   font-size: 1.4rem;
-  color: #1f2937;
+  color: var(--color-body);
 }
 
 .lp-message {
   margin: 0 0 22px;
-  color: #6b7280;
+  color: var(--color-muted);
 }
 
 .lp-actions {
@@ -68,44 +72,53 @@
 
 .lp-btn {
   display: block;
+  box-sizing: border-box;
   padding: 13px 18px;
-  border-radius: 10px;
+  min-height: var(--target-min);
+  border-radius: var(--radius-control);
   border: 2px solid transparent;
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
-  transition: background 0.15s;
+  transition: background var(--motion-base) ease-out;
 }
 
 .lp-btn-solid {
-  background: #eeb01e;
-  color: #1f2937;
+  background: var(--color-primary);
+  color: var(--color-body);
 }
 
 .lp-btn-solid:hover {
-  background: #e0a317;
+  background: var(--color-primary-hover);
 }
 
 .lp-btn-outline {
   background: transparent;
-  color: #1f2937;
-  border-color: #e5e0d3;
+  color: var(--color-body);
+  border-color: var(--color-border);
 }
 
 .lp-btn-outline:hover {
-  background: #f6f3ec;
+  background: var(--color-hover);
 }
 
 .lp-later {
-  margin-top: 14px;
-  padding: 6px;
+  min-height: var(--target-min);
+  margin-top: 6px;
+  padding: 6px 16px;
   background: none;
   border: none;
-  color: #6b7280;
+  color: var(--color-muted);
   font-weight: 600;
   cursor: pointer;
 }
 
 .lp-later:hover {
-  color: #1f2937;
+  color: var(--color-body);
+}
+.lp-close:focus-visible,
+.lp-btn:focus-visible,
+.lp-later:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }

@@ -5,6 +5,7 @@ import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useLoginPrompt } from '../../hooks/useLoginPrompt';
 import { ROUTES } from '../../constants/routePaths';
+import Logo from '../brand/Logo';
 import './Navbar.css';
 
 const NAV_LINKS = [
@@ -50,7 +51,7 @@ export default function Navbar() {
     setMenuOpen(false);
     setOpen(false);
     await logout();
-    navigate(ROUTES.BROWSE);
+    navigate(ROUTES.HOME);
   };
 
   const initial = (user?.name || user?.email || '?').charAt(0).toUpperCase();
@@ -58,8 +59,8 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to={ROUTES.BROWSE} className="navbar-brand" onClick={() => setOpen(false)}>
-          CaRent
+        <Link to={ROUTES.HOME} className="navbar-brand" aria-label="CaRent home" onClick={() => setOpen(false)}>
+          <Logo size={36} />
         </Link>
 
         <button

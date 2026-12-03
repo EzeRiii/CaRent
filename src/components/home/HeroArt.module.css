@@ -1,0 +1,175 @@
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+  aspect-ratio: 560 / 400;
+}
+
+.sun {
+  position: absolute;
+  top: 2%;
+  right: 6%;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.waves {
+  position: absolute;
+  left: -8%;
+  top: 2%;
+  width: 62%;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.skyline rect {
+  fill: var(--color-ink);
+  opacity: 0.12;
+}
+
+.dashes {
+  stroke: var(--color-cream);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 26 22;
+  animation: road 0.9s linear infinite;
+}
+
+.car {
+  animation: cruise 1.6s ease-in-out infinite;
+}
+
+.wheel {
+  transform-box: view-box;
+  animation: spin 0.9s linear infinite;
+}
+
+.keyTag {
+  transform-origin: 124px 72px;
+  animation: dangle 4s ease-in-out infinite;
+}
+
+.bolt {
+  animation: flash 2.4s ease-in-out infinite;
+}
+
+.chip {
+  position: absolute;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: var(--font-caption);
+  box-shadow: var(--shadow-dropdown);
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-crimson);
+}
+
+.chipOne {
+  top: 36%;
+  right: 0;
+  animation: float 5s ease-in-out infinite;
+}
+
+.chipTwo {
+  bottom: 2%;
+  left: 2%;
+  animation: float 5.5s ease-in-out -2s infinite;
+}
+
+.chipThree {
+  top: 8%;
+  left: 0;
+  animation: float 6s ease-in-out -1s infinite;
+}
+
+.chat {
+  position: absolute;
+  right: -2%;
+  top: -4%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 210px;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  font: var(--font-small);
+  animation: float 6.5s ease-in-out -3s infinite;
+}
+
+.bubbleIn,
+.bubbleOut {
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  opacity: 0;
+  animation: pop 0.5s var(--ease-out) forwards;
+}
+
+.bubbleIn {
+  align-self: flex-start;
+  background: var(--color-hover);
+  color: var(--color-ink);
+  animation-delay: 1.2s;
+}
+
+.bubbleOut {
+  align-self: flex-end;
+  background: var(--color-primary);
+  color: var(--color-ink);
+  animation-delay: 2.2s;
+}
+
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+@keyframes drift { to { transform: translateX(24px); } }
+@keyframes road { to { stroke-dashoffset: -48; } }
+@keyframes cruise { 50% { transform: translateY(-3px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dangle { 50% { transform: rotate(9deg); } 0%, 100% { transform: rotate(-7deg); } }
+@keyframes flash { 0%, 60%, 100% { opacity: 1; } 75% { opacity: 0.15; } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sun, .waves, .dashes, .car, .wheel, .keyTag, .bolt, .chip, .chat {
+    animation: none;
+  }
+
+  .bubbleIn, .bubbleOut {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .chat,
+  .chip {
+    display: none;
+  }
+}

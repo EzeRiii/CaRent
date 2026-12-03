@@ -1,4 +1,5 @@
 import { useId, useRef } from "react";
+import { ANY } from "../../../constants/carFilters";
 import FilterChip from "../FilterChip/FilterChip";
 import styles from "./FilterGroup.module.css";
 
@@ -57,6 +58,7 @@ export default function FilterGroup({ label, options, selected, mode = "multi", 
             key={o.value}
             ref={(el) => (chipRefs.current[i] = el)}
             mode="single"
+            isDefault={o.value === ANY}
             label={o.label}
             selected={i === selectedIndex}
             tabIndex={i === selectedIndex ? 0 : -1}

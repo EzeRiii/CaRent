@@ -5,7 +5,7 @@ import styles from "./FilterChip.module.css";
 // mode "multi": toggle button with aria-pressed.
 // mode "single": a radio inside its FilterGroup's radiogroup.
 const FilterChip = forwardRef(function FilterChip(
-  { label, selected, mode = "multi", onClick, tabIndex, onKeyDown },
+  { label, selected, mode = "multi", isDefault = false, onClick, tabIndex, onKeyDown },
   ref
 ) {
   const a11y =
@@ -17,12 +17,12 @@ const FilterChip = forwardRef(function FilterChip(
     <button
       ref={ref}
       type="button"
-      className={`${styles.chip} ${selected ? styles.selected : ""}`}
+      className={`${styles.chip} ${selected ? (isDefault ? styles.neutral : styles.selected) : ""}`}
       onClick={onClick}
       onKeyDown={onKeyDown}
       {...a11y}
     >
-      {selected && <MdCheck size={16} aria-hidden="true" />}
+      {selected && !isDefault && <MdCheck size={16} aria-hidden="true" />}
       {label}
     </button>
   );
