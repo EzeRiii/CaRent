@@ -186,8 +186,15 @@
   text-overflow: ellipsis;
 }
 
-.actions { margin-top: var(--space-4); }
-.actions > * { width: 100%; }
+.actions {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--space-4);
+}
+
+.actions > * {
+  width: 100%;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .card,

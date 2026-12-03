@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaCar } from 'react-icons/fa';
 import {
   FiArrowRight,
   FiMessageSquare,
@@ -8,6 +7,7 @@ import {
   FiShield,
 } from 'react-icons/fi';
 import AuthShell from '../components/auth/AuthShell';
+import Logo from '../components/brand/Logo';
 import AuthField from '../components/auth/AuthField';
 import { ROUTES } from '../constants/routePaths';
 import { validateLoginForm } from '../utils/validators';
@@ -48,7 +48,7 @@ export default function Login() {
       image={heroImg}
       heroTop={<span className="auth-pill">Peer-to-peer mobility</span>}
     >
-      <div className="auth-brand"><FaCar size={36} /> CaRent</div>
+      <div className="auth-brand"><Logo size={48} /></div>
       <h1 className="auth-title">Welcome back</h1>
       <p className="auth-sub">Log in to message owners and post your car.</p>
 

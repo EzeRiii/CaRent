@@ -1,33 +1,43 @@
 /* Design tokens. Components use these variables, never raw hex or pixel values.
+   Palette comes from the CaRent logo: cream paper, mustard key, espresso ink,
+   crimson "Rent" and a red current wave.
    Red (--color-text) means identity, state and focus. Mustard (--color-primary)
-   is the one filled action on a surface. Do not add other accent colors. */
+   is the one filled action on a surface. Crimson (--color-crimson) is the brand
+   accent for hero moments and dark sections. */
 :root {
   /* Color */
-  --color-bg: #ebe9e1;
-  --color-surface: #ffffff;
-  --color-text: #ed3d12;
+  --color-bg: #f8f3e8;
+  --color-surface: #fffdf8;
+  --color-cream: #faf6ee;
+  --color-ink: #2b2118;
+  --color-crimson: #ab2a4b;
+  --color-text: #cc380b;
   --color-primary: #efb11d;
   --color-primary-hover: #dda010;
   --color-accent-soft: #ffa2b6;
   --color-accent: #d6536d;
-  --color-body: #1f1b16;
-  --color-muted: #5f5850;
+  --color-body: #2b2118;
+  --color-muted: #66594c;
   --color-link: #b52a0c;
-  --color-border: #d9d3c6;
-  --color-rented: #2b2621;
+  --color-border: #e6dcc9;
+  --color-rented: #2b2118;
   --color-error: #c62828;
   --color-placeholder: #e1ddd3;
+  --color-hover: #f4eee0;
+  --color-tint: #fdeee8;
+  --color-scrim: rgba(31, 27, 22, 0.55);
   --color-image-shade: linear-gradient(to top, rgba(31, 27, 22, 0.55), rgba(31, 27, 22, 0));
 
   /* Typography (use with the `font` shorthand) */
   --font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-heading-lg: 700 28px / 36px var(--font-family);
-  --font-title: 700 20px / 26px var(--font-family);
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-heading-lg: 700 28px / 36px var(--font-display);
+  --font-title: 700 20px / 26px var(--font-display);
   --font-body: 400 15px / 22px var(--font-family);
   --font-body-strong: 600 15px / 22px var(--font-family);
   --font-small: 400 13px / 18px var(--font-family);
   --font-caption: 600 12px / 16px var(--font-family);
-  --font-price: 700 22px / 28px var(--font-family);
+  --font-price: 700 22px / 28px var(--font-display);
 
   /* Spacing */
   --space-1: 4px;
@@ -46,7 +56,8 @@
   /* Shadow */
   --shadow-card: 0 1px 2px rgba(31, 27, 22, 0.06);
   --shadow-card-hover: 0 6px 16px rgba(31, 27, 22, 0.12);
-  --shadow-dropdown: 0 8px 24px rgba(31, 27, 22, 0.16);
+  --shadow-dropdown: 0 8px 24px rgba(43, 33, 24, 0.16);
+  --shadow-pop: 0 24px 48px rgba(43, 33, 24, 0.22);
 
   /* Layout */
   --target-min: 44px;
@@ -58,4 +69,6 @@
   --motion-fast: 100ms;
   --motion-base: 150ms;
   --motion-slow: 250ms;
+  --motion-reveal: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

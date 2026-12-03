@@ -13,7 +13,9 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--motion-base) ease-out, border-color var(--motion-base) ease-out;
+  transition:
+    background var(--motion-base) ease-out,
+    border-color var(--motion-base) ease-out;
 }
 
 .button:focus-visible {
@@ -50,6 +52,17 @@
   cursor: progress;
 }
 
+/* Lines an icon up with the text's middle, with a small gap between them */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label > svg {
+  flex: none;
+}
+
 /* Keep the label in place (invisible) so the width stays fixed while loading */
 .loading .label {
   visibility: hidden;
@@ -75,4 +88,12 @@
   .spinner {
     animation-duration: 2s;
   }
+}
+.danger {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.danger:hover {
+  filter: brightness(0.9);
 }

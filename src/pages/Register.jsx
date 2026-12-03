@@ -10,6 +10,7 @@ import {
   FiAlertCircle,
 } from 'react-icons/fi';
 import AuthShell from '../components/auth/AuthShell';
+import Logo from '../components/brand/Logo';
 import AuthField from '../components/auth/AuthField';
 import { ROUTES } from '../constants/routePaths';
 import { validateRegisterForm } from '../utils/validators';
@@ -68,7 +69,7 @@ export default function Register() {
         </>
       }
     >
-      <div className="auth-brand"><FaCar size={22} /> CaRent</div>
+      <div className="auth-brand"><Logo size={40} /></div>
       <h1 className="auth-title">Create your account</h1>
       <p className="auth-sub">It takes less than a minute.</p>
 

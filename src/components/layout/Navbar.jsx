@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiMenu, FiX, FiUser, FiLogOut } from 'react-icons/fi';
+import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useLoginPrompt } from '../../hooks/useLoginPrompt';
 import { ROUTES } from '../../constants/routePaths';
-import { useConversations } from '../../hooks/useConversations';
+import Logo from '../brand/Logo';
 import './Navbar.css';
 
 const NAV_LINKS = [
   { to: ROUTES.BROWSE, label: 'Browse' },
-  { to: ROUTES.INBOX, label: 'Inbox', requiresLogin: true, message: 'Log in to view your messages.', badge: true },
   { to: ROUTES.SAVED, label: 'Saved', requiresLogin: true, message: 'Log in to see your saved cars.' },
-  { to: ROUTES.MY_LISTINGS, label: 'My Listings', requiresLogin: true, message: 'Log in to manage your listings.' },
+  { to: ROUTES.PROFILE, label: 'Profile', requiresLogin: true, message: 'Log in to view your profile.' },
 ];
 
 export default function Navbar() {
-  const {  unreadCount } = useConversations();
   const { user, logout } = useAuth();
   const { requireLogin } = useLoginPrompt();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const avatarRef = useRef(null); 
+  const avatarRef = useRef(null);
 
   // Close the avatar dropdown when clicking outside it
   useEffect(() => {
@@ -52,7 +51,7 @@ export default function Navbar() {
     setMenuOpen(false);
     setOpen(false);
     await logout();
-    navigate(ROUTES.BROWSE);
+    navigate(ROUTES.HOME);
   };
 
   const initial = (user?.name || user?.email || '?').charAt(0).toUpperCase();
@@ -60,8 +59,8 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to={ROUTES.BROWSE} className="navbar-brand" onClick={() => setOpen(false)}>
-          CaRent
+        <Link to={ROUTES.HOME} className="navbar-brand" aria-label="CaRent home" onClick={() => setOpen(false)}>
+          <Logo size={36} />
         </Link>
 
         <button
@@ -75,7 +74,7 @@ export default function Navbar() {
 
         <nav className={`navbar-menu ${open ? 'is-open' : ''}`}>
           <ul className="navbar-links">
-            {NAV_LINKS.map(({ to, label, requiresLogin, message, badge }) => (
+            {NAV_LINKS.map(({ to, label, requiresLogin, message }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -84,9 +83,6 @@ export default function Navbar() {
                   className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
                 >
                   {label}
-                  {badge && unreadCount > 0 && (
-                    <span className="navbar-badge">{unreadCount}</span>
-                  )}
                 </NavLink>
               </li>
             ))}
@@ -120,6 +116,8 @@ export default function Navbar() {
               </>
             )}
 
+            <MessengerButton onNavigate={() => setOpen(false)} />
+
             <div className="navbar-avatar-wrap" ref={avatarRef}>
               <button
                 className="navbar-avatar"
@@ -127,7 +125,13 @@ export default function Navbar() {
                 aria-label="Account"
                 aria-expanded={menuOpen}
               >
-                {user ? initial : <FiUser size={18} />}
+                {user?.photo_url ? (
+                  <img className="navbar-avatar-img" src={user.photo_url} alt="" />
+                ) : user ? (
+                  initial
+                ) : (
+                  <FiUser size={18} />
+                )}
               </button>
 
               {user && menuOpen && (

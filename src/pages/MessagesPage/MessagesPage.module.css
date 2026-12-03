@@ -25,6 +25,39 @@
   flex: 1;
 }
 
+/* NEW: lets the minimize button sit in the chat's top-right corner */
+.chatPane {
+  position: relative;
+}
+
+/* NEW: like Messenger's minimize. Desktop only (the page doesn't render it on phones). */
+.minimize {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.minimize:hover {
+  background: var(--color-bg);
+}
+
+.minimize:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 @media (min-width: 900px) {
   .layout {
     height: calc(100vh - 96px);

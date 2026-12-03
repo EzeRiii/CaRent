@@ -34,3 +34,21 @@
     display: none;
   }
 }
+
+/* Cards rise in one after another */
+.item {
+  animation: card-in 500ms var(--ease-out) both;
+}
+
+.item:nth-child(4n + 2) { animation-delay: 70ms; }
+.item:nth-child(4n + 3) { animation-delay: 140ms; }
+.item:nth-child(4n + 4) { animation-delay: 210ms; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item { animation: none; }
+}
