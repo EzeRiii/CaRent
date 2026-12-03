@@ -168,6 +168,16 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 console.log(`Project: ${env.VITE_FIREBASE_PROJECT_ID} (${CLEAN ? "cleaning" : "seeding"})`);
 
+// setDoc that reports which document your rules refused.
+async function put(ref, data) {
+  try {
+    await setDoc(ref, data);
+  } catch (error) {
+    error.message = `write to "${ref.path}" failed: ${error.message}`;
+    throw error;
+  }
+}
+
 // Signs in as the pseudo user, creating the account the first time.
 async function signInAs([key, name], create = true) {
   const email = emailFor(key);
@@ -217,11 +227,11 @@ async function seed() {
   for (const entry of OWNERS) {
     const user = await signInAs(entry);
     users[entry[0]] = { uid: user.uid, name: entry[1] };
-    await setDoc(doc(db, "users", user.uid), { name: entry[1], email: user.email, created_at: serverTimestamp() }, { merge: true });
+    await put(doc(db, "users", user.uid), { name: entry[1], email: user.email, created_at: serverTimestamp() });
     let count = 0;
     for (const [i, row] of CARS.entries()) {
       if (ownerKey(i) !== entry[0]) continue;
-      await setDoc(doc(db, "cars", carId(i)), carDoc(row, i, users[entry[0]]));
+      await put(doc(db, "cars", carId(i)), carDoc(row, i, users[entry[0]]));
       count++;
     }
     console.log(`owner ${entry[0]}: profile + ${count} cars`);
@@ -232,10 +242,10 @@ async function seed() {
   for (const [ri, entry] of RENTERS.entries()) {
     const user = await signInAs(entry);
     const me = { uid: user.uid, name: entry[1] };
-    await setDoc(doc(db, "users", me.uid), { name: me.name, email: user.email, created_at: serverTimestamp() }, { merge: true });
+    await put(doc(db, "users", me.uid), { name: me.name, email: user.email, created_at: serverTimestamp() });
 
     for (const i of [ri, ri + 4, ri + 9]) {
-      await setDoc(doc(db, "users", me.uid, "favorites", carId(i % CARS.length)), { saved_at: serverTimestamp() });
+      await put(doc(db, "users", me.uid, "favorites", carId(i % CARS.length)), { saved_at: serverTimestamp() });
     }
 
     for (const [ci, [carIdx, renterIdx, lines]] of CHATS.entries()) {
@@ -245,7 +255,7 @@ async function seed() {
       const id = `${carId(carIdx)}_${me.uid}`;
       const stamp = (n) => ago(0, (CHATS.length - ci) * 5 + (lines.length - n));
       const [lastFrom, lastText] = lines[lines.length - 1];
-      await setDoc(doc(db, "conversations", id), {
+      await put(doc(db, "conversations", id), {
         car_id: carId(carIdx),
         car_model: row[0],
         car_photo_url: pickPhoto(row[2], carIdx),
@@ -265,7 +275,7 @@ async function seed() {
       for (const [n, [from, text]] of lines.entries()) {
         const ref = doc(db, "conversations", id, "messages", `m${String(n + 1).padStart(2, "0")}`);
         const msg = { sender_id: from === "r" ? me.uid : owner.uid, text, created_at: stamp(n + 1) };
-        if (from === "r") await setDoc(ref, msg);
+        if (from === "r") await put(ref, msg);
         else ownerReplies.push([OWNERS.find((o) => o[0] === ownerKey(carIdx)), ref, msg]);
       }
       console.log(`renter ${entry[0]}: chat about "${row[0]}"`);
@@ -274,7 +284,7 @@ async function seed() {
 
   for (const [ownerEntry, ref, msg] of ownerReplies) {
     await signInAs(ownerEntry);
-    await setDoc(ref, msg);
+    await put(ref, msg);
   }
   console.log(`Done: ${CARS.length} cars, ${OWNERS.length + RENTERS.length} users, ${CHATS.length} chats.`);
   console.log(`Log in to the app as seed.bea@${EMAIL_DOMAIN} with your SEED_PASSWORD to see the inbox and saved cars.`);
@@ -285,7 +295,7 @@ try {
   process.exit(0);
 } catch (error) {
   console.error("\nSeed failed:", error.code ?? "", error.message);
-  if (error.code === "permission-denied") console.error("Your Firestore rules rejected a write. Tell me which one and I'll adjust the script.");
+  if (error.code === "permission-denied") console.error("Your Firestore rules rejected the write above. Send me that path, and the matching rule from Firebase Console > Firestore > Rules, and I'll adjust the script.");
   if (error.code === "auth/operation-not-allowed") console.error("Enable Email/Password sign-in in Firebase Console > Authentication.");
   process.exit(1);
 }
