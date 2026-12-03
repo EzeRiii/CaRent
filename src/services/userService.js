@@ -1,5 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { friendlyMessage } from "../utils/errors";
 
 const USERS_COLLECTION = "users";
 const LOAD_ERROR = "Couldn't load this profile. Please try again.";
@@ -27,6 +28,6 @@ export async function getPublicProfile(uid) {
     return snapshot.exists() ? toPublicProfile(uid, snapshot.data()) : null;
   } catch (error) {
     console.error(error);
-    throw new Error(LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(LOAD_ERROR, error), { cause: error });
   }
 }

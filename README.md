@@ -85,6 +85,7 @@ VITE_FIREBASE_APP_ID=
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Check the code with ESLint |
+| `npm test` | Run the unit tests (Vitest). CI runs lint, tests and build on every pull request |
 
 
 ## Project Structure

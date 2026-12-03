@@ -5,6 +5,7 @@ import {
 import { db } from "../config/firebase";
 import { validateAttachment, validateMessage } from "../utils/validators";
 import { deletePhotoByUrl, uploadChatAttachment } from "./photoService";
+import { friendlyMessage } from "../utils/errors";
 
 const CONVERSATIONS = "conversations";
 const MESSAGES = "messages";
@@ -106,7 +107,7 @@ export async function openConversation(car, renter) {
     return toConversation(id, data);
   } catch (error) {
     console.error(error);
-    throw new Error("Couldn't open the chat. Please try again.", { cause: error });
+    throw new Error(friendlyMessage("Couldn't open the chat. Please try again.", error), { cause: error });
   }
 }
 
@@ -146,7 +147,7 @@ export async function sendMessage(conversation, sender, text, file = null) {
   } catch (err) {
     console.error(err);
     if (path) deletePhotoByUrl(path); // don't leave an unused upload behind
-    throw new Error("Message not sent. Please try again.", { cause: err });
+    throw new Error(friendlyMessage("Message not sent. Please try again.", err), { cause: err });
   }
 }
 

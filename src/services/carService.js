@@ -16,6 +16,7 @@ import { CARS_FETCH_LIMIT } from "../constants/carFilters";
 import { CAR_STATUS } from "../constants/carStatus";
 import { deletePhotoByUrl, uploadCarPhoto } from "./photoService";
 import { getSampleCars } from "./sampleCars";
+import { friendlyMessage } from "../utils/errors";
 
 const CARS_COLLECTION = "cars";
 const LOAD_ERROR = "Couldn't load cars. Check your connection and try again.";
@@ -78,7 +79,7 @@ export async function getAllCars() {
     return snapshot.docs.map(toCar);
   } catch (error) {
     console.error(error);
-    throw new Error(LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(LOAD_ERROR, error), { cause: error });
   }
 }
 
@@ -92,7 +93,7 @@ export async function getCarById(carId) {
     return snapshot.exists() ? toCar(snapshot) : null;
   } catch (error) {
     console.error(error);
-    throw new Error(ONE_LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(ONE_LOAD_ERROR, error), { cause: error });
   }
 }
 
@@ -110,7 +111,7 @@ export async function getCarsByOwner(uid) {
       );
   } catch (error) {
     console.error(error);
-    throw new Error(LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(LOAD_ERROR, error), { cause: error });
   }
 }
 
@@ -132,7 +133,7 @@ export async function createCar(values, owner) {
   } catch (error) {
     console.error(error);
     if (values.photo) deletePhotoByUrl(photoUrl); // don't leave an unused upload behind
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }
 
@@ -146,7 +147,7 @@ export async function updateCar(carId, values) {
   } catch (error) {
     console.error(error);
     if (values.photo) deletePhotoByUrl(photoUrl);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
   // The old photo isn't used anymore once a new one is saved
   if (values.photo) deletePhotoByUrl(values.photo_url);
@@ -162,7 +163,7 @@ export async function setCarStatus(carId, status, availableFrom = null) {
     });
   } catch (error) {
     console.error(error);
-    throw new Error(STATUS_ERROR, { cause: error });
+    throw new Error(friendlyMessage(STATUS_ERROR, error), { cause: error });
   }
 }
 
@@ -172,7 +173,7 @@ export async function deleteCar(carId, photoUrl) {
     await deleteDoc(doc(db, CARS_COLLECTION, carId));
   } catch (error) {
     console.error(error);
-    throw new Error(DELETE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(DELETE_ERROR, error), { cause: error });
   }
   // The photo isn't needed anymore. Best effort: this never throws.
   await deletePhotoByUrl(photoUrl);
