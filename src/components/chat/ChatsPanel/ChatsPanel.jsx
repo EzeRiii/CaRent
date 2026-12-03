@@ -5,9 +5,10 @@ import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import FilterChip from "../../cars/FilterChip/FilterChip";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatDock } from "../../../hooks/useChatDock";
+import { useLiveCars } from "../../../hooks/useLiveCars";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { ROUTES } from "../../../constants/routePaths";
-import { formatChatTime, getOtherPerson } from "../../../utils/chatHelpers";
+import { formatChatTime, getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
 import styles from "./ChatsPanel.module.css";
 
 const TAB = { ALL: "all", UNREAD: "unread" };
@@ -18,6 +19,7 @@ export default function ChatsPanel() {
   const { conversations, status, openChat, closePanel } = useChatDock();
   const [tab, setTab] = useState(TAB.ALL);
   const [search, setSearch] = useState("");
+  const liveCars = useLiveCars(conversations.map((chat) => chat.carId));
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -27,11 +29,11 @@ export default function ChatsPanel() {
       }
       if (!term) return true;
       const name = getOtherPerson(chat, user.uid).name;
-      return [name, chat.carModel, chat.lastMessage].some((text) =>
+      return [name, getChatCar(chat, liveCars[chat.carId]).model, chat.lastMessage].some((text) =>
         (text ?? "").toLowerCase().includes(term),
       );
     });
-  }, [conversations, tab, search, user.uid]);
+  }, [conversations, liveCars, tab, search, user.uid]);
 
   let list;
   if (status === LOAD_STATUS.LOADING) {
@@ -66,7 +68,7 @@ export default function ChatsPanel() {
                   <span
                     className={`${styles.preview} ${unread ? styles.unread : ""}`}
                   >
-                    {chat.carModel} · {mine ? "You: " : ""}
+                    {getChatCar(chat, liveCars[chat.carId]).model} · {mine ? "You: " : ""}
                     {chat.lastMessage}
                   </span>
                 </span>

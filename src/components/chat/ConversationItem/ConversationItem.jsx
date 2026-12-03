@@ -1,6 +1,7 @@
 import { MdDirectionsCar } from "react-icons/md";
 import { CAR_STATUS } from "../../../constants/carStatus";
 import { formatDate, formatHostName, formatPrice, getInitials } from "../../../utils/formatters";
+import { getChatCar } from "../../../utils/chatHelpers";
 import StatusBadge from "../../cars/StatusBadge/StatusBadge";
 import styles from "./ConversationItem.module.css";
 
@@ -18,9 +19,7 @@ function formatConversationTime(timestamp) {
 }
 
 export default function ConversationItem({ conversation, listing, active, unread, onSelect }) {
-  const model = conversation.carModel || listing?.model || "";
-  const photo = conversation.carPhotoUrl || listing?.photo_url;
-  const price = conversation.carPricePerDay ?? listing?.price_per_day;
+  const { model, photo, price } = getChatCar(conversation, listing);
 
   return (
     <button

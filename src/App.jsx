@@ -5,6 +5,7 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import SkipLink from "./components/layout/SkipLink";
 import ChatDock from "./components/chat/ChatDock/ChatDock";
+import BookingsProvider from "./context/BookingsProvider";
 import ChatDockProvider from "./context/ChatDockProvider";
 import LoginPromptProvider from "./context/LoginPromptProvider";
 import { ROUTES } from "./constants/routePaths";
@@ -23,6 +24,7 @@ const PAGE_TITLES = [
   [ROUTES.EDIT_LISTING, "Edit listing"],
   [ROUTES.MY_LISTINGS, "My listings"],
   [ROUTES.SAVED, "Saved cars"],
+  [ROUTES.BOOKINGS, "Bookings"],
   [ROUTES.INBOX, "Messages"],
   [ROUTES.CHAT, "Messages"],
   [ROUTES.PROFILE, "Your profile"],
@@ -48,14 +50,16 @@ export default function App() {
   return (
     <LoginPromptProvider>
       <SkipLink />
-      <ChatDockProvider>
-        <div className={pathname.startsWith(`${ROUTES.INBOX}/`) ? "chat-route" : undefined}>
-          {showNavbar && <Navbar />}
-          <AppRouter />
-          {SHOW_FOOTER_ON.includes(pathname) && <Footer />}
-        </div>
-        <ChatDock />
-      </ChatDockProvider>
+      <BookingsProvider>
+        <ChatDockProvider>
+          <div className={pathname.startsWith(`${ROUTES.INBOX}/`) ? "chat-route" : undefined}>
+            {showNavbar && <Navbar />}
+            <AppRouter />
+            {SHOW_FOOTER_ON.includes(pathname) && <Footer />}
+          </div>
+          <ChatDock />
+        </ChatDockProvider>
+      </BookingsProvider>
     </LoginPromptProvider>
   );
 }

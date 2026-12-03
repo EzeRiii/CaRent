@@ -1,0 +1,33 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-hover);
+  color: var(--color-muted);
+  font: var(--font-caption);
+  white-space: nowrap;
+}
+
+.pending {
+  background: var(--color-tint);
+  color: var(--color-link);
+}
+
+.accepted,
+.upcoming,
+.active {
+  background: var(--color-accent-soft);
+  color: var(--color-body);
+}
+
+.completed {
+  background: var(--color-rented);
+  color: var(--color-surface);
+}
+
+.declined,
+.cancelled {
+  background: var(--color-hover);
+  color: var(--color-muted);
+}

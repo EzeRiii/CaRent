@@ -1,0 +1,51 @@
+# Firebase rules and clean-up
+
+## The rules in this folder
+
+`firestore.rules` and `storage.rules` are **reference rules**. They were written from what the
+app code reads and writes, so they show what each feature needs. They are **not a copy of the
+live rules**, and they have not been run against the Firebase emulator.
+
+Before publishing either file:
+
+1. Open the live rules in the Firebase console (Firestore Database, Rules; Storage, Rules) and
+   compare. Keep anything the live rules do that these don't.
+2. Paste the new rules into the Rules Playground and try the cases below.
+3. Publish. The Storage rule for chat files reads Firestore, so the console may ask you to
+   allow Storage to read Firestore. Say yes.
+
+## What the app needs from the rules
+
+| Feature | Needs |
+|---|---|
+| Chat files | Storage: `chat-attachments/{conversationId}/{uid}/{file}` readable only by the two people in that chat. Firestore: messages may carry `attachment` `{ path, name, type, size }` and an empty `text` when there is a file |
+| "Is typing" | Firestore: a chat participant may update `typing` on the conversation |
+| Bookings | Firestore: `bookings/{id}`, readable by both people in it; the renter creates it as `pending`; the status then moves only `pending → accepted / declined` (owner), `pending → cancelled` (renter), `accepted → cancelled` (either) |
+| Ratings | Firestore: signed-in users may change only `avg_rating` and `rating_count` on a car (the rating transaction does this) |
+
+## Rules Playground checks
+
+- A guest reads `cars/{id}` and `users/{id}`: allowed. A guest reads a booking or a chat: denied.
+- A stranger reads `chat-attachments/{chat}/{uid}/file`: denied. Either person in the chat: allowed.
+- The renter creates a booking with `status: 'accepted'`: denied.
+- The renter accepts their own request: denied. The owner does: allowed.
+- Anyone edits a booking's `total`: denied.
+
+## Known limits
+
+- The rule that a renter must have a finished trip before rating is only checked in the app.
+- Download links for old chat files (sent before files moved under the conversation) are still
+  public to anyone who has the link.
+- `users/{uid}` is public and holds the email. Move the email out if that matters.
+- Two owners accepting overlapping dates at the same instant can both succeed: the overlap check
+  runs in the app, not in a transaction.
+
+## Removing the seed data
+
+`npm run seed -- --clean` removes the cars, but the rules stop it deleting the rest. Delete the
+remainder by hand in the Firebase console:
+
+1. **Authentication, Users:** delete every account whose email ends in `@carent-seed.test`.
+2. **Firestore, `users`:** delete the documents of those accounts (same emails).
+3. **Firestore, `conversations`:** delete the chats the seed accounts are in, and the `messages`
+   inside each (the console's "Delete all subcollections" option does both).

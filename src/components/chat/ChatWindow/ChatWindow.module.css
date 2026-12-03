@@ -167,6 +167,13 @@
   font: var(--font-caption);
 }
 
+.typing {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-small);
+  font-style: italic;
+}
+
 .composer {
   display: flex;
   flex-direction: column;

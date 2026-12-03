@@ -5,12 +5,14 @@ import CarPhoto from "../../components/cars/CarPhoto/CarPhoto";
 import FavoriteButton from "../../components/cars/FavoriteButton/FavoriteButton";
 import ListingPanel from "../../components/cars/ListingPanel/ListingPanel";
 import StatusBadge from "../../components/cars/StatusBadge/StatusBadge";
-import RatingsSection from "../../components/ratings/RatingsSection/RatingsSection";
+import BookingRequestDialog from "../../components/bookings/BookingRequestDialog/BookingRequestDialog";
+import ListingRatings from "../../components/ratings/ListingRatings/ListingRatings";
 import Button from "../../components/common/Button/Button";
 import ErrorState from "../../components/common/ErrorState/ErrorState";
 import Spinner from "../../components/common/Spinner/Spinner";
 import Toast from "../../components/common/Toast/Toast";
 import { useAuth } from "../../hooks/useAuth";
+import { useBookings } from "../../hooks/useBookings";
 import { useCar } from "../../hooks/useCar";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useLoginPrompt } from "../../hooks/useLoginPrompt";
@@ -19,7 +21,9 @@ import { useUserProfile } from "../../hooks/useUserProfile";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { FILTER_PARAM } from "../../constants/carFilters";
 import { LOAD_STATUS } from "../../constants/loadStatus";
+import { BOOKING_STATUS } from "../../constants/bookingStatus";
 import { carTypeLabel } from "../../utils/carLabels";
+import { todayInputValue } from "../../utils/availability";
 import styles from "./ListingDetailPage.module.css";
 
 const LINK_COPIED = "Link copied.";
@@ -34,6 +38,8 @@ export default function ListingDetailPage() {
   const { requireLogin } = useLoginPrompt();
   const { favoriteIds, toggleFavorite, error: saveError, clearError } = useFavorites();
   const { startChat, starting, error: chatError } = useStartChat();
+  const { bookings, requestBooking } = useBookings();
+  const [bookingOpen, setBookingOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   const dismissToast = useCallback(() => {
@@ -85,6 +91,29 @@ export default function ListingDetailPage() {
   const handleToggleSave = () => {
     if (!requireLogin("Log in to save cars.")) return;
     toggleFavorite(car.id);
+  };
+
+  // The viewer's pending request or upcoming/active trip for this car, if they have one
+  const today = todayInputValue();
+  const openBooking = user
+    ? bookings.find(
+        (b) =>
+          b.car_id === car.id &&
+          b.renter_id === user.uid &&
+          (b.status === BOOKING_STATUS.PENDING || b.status === BOOKING_STATUS.ACCEPTED) &&
+          b.end_date > today,
+      )
+    : null;
+
+  const handleBook = () => {
+    if (!requireLogin("Log in to request a booking.")) return;
+    setBookingOpen(true);
+  };
+
+  const handleBookingSubmit = async (dates) => {
+    await requestBooking(car, dates); // throws a readable Error if it fails
+    setBookingOpen(false);
+    setNotice("Request sent. The owner will answer in your chat.");
   };
 
   const handleCopyLink = async () => {
@@ -142,6 +171,9 @@ export default function ListingDetailPage() {
               ownerPhotoUrl={owner?.photo_url}
               saved={saved}
               onToggleSave={handleToggleSave}
+              onBook={handleBook}
+              booking={openBooking}
+              bookingPath={ROUTES.BOOKINGS}
               onMessage={() => startChat(car)}
               messaging={starting}
               onCopyLink={handleCopyLink}
@@ -161,10 +193,17 @@ export default function ListingDetailPage() {
           </section>
 
           <div className={styles.ratings}>
-            <RatingsSection avg={car.avg_rating} count={car.rating_count} isOwner={isOwner} />
+            <ListingRatings car={car} isOwner={isOwner} />
           </div>
         </div>
       </div>
+
+      <BookingRequestDialog
+        open={bookingOpen}
+        car={car}
+        onSubmit={handleBookingSubmit}
+        onClose={() => setBookingOpen(false)}
+      />
 
       <Toast message={notice || saveError} onDismiss={dismissToast} />
     </main>

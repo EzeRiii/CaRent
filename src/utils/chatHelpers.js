@@ -11,6 +11,21 @@ export function getOtherPerson(conversation, uid) {
   };
 }
 
+// What a chat shows about its car. A chat keeps a copy of the car's model, photo and price
+// from when it was opened, and the owner can edit the listing after that, so the listing as
+// it is now wins. The copy is only used when the listing isn't available (for example it was
+// deleted, or hasn't loaded yet).
+export function getChatCar(conversation, listing) {
+  if (listing) {
+    return { model: listing.model, photo: listing.photo_url ?? "", price: listing.price_per_day };
+  }
+  return {
+    model: conversation.carModel || "",
+    photo: conversation.carPhotoUrl || "",
+    price: conversation.carPricePerDay,
+  };
+}
+
 export function getInitials(name) {
   const letters = name
     .trim()

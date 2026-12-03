@@ -1,0 +1,45 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-body);
+  font: var(--font-body);
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+@media (max-width: 420px) {
+  .dates {
+    grid-template-columns: 1fr;
+  }
+}
+
+.total {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.total strong {
+  color: var(--color-body);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font: var(--font-small);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

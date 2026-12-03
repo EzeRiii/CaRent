@@ -1,0 +1,144 @@
+// REFERENCE RULES, written from what the app code reads and writes.
+// They are not a copy of the live rules. Compare with the Firebase console before
+// publishing, and test with the Rules Playground. See firebase/README.md.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // true when an update changes nothing except these top-level fields
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---- Users and their saved cars ----
+    match /users/{uid} {
+      // Public profiles are shown to guests. Note the email is stored in this same document.
+      allow read: if true;
+      allow create, update: if isSelf(uid);
+      allow delete: if false;
+
+      match /favorites/{carId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // ---- Listings and their ratings ----
+    match /cars/{carId} {
+      allow read: if true;
+
+      allow create: if signedIn() && request.resource.data.owner_id == request.auth.uid;
+
+      // The owner edits freely (but can't hand the car to someone else). Anyone signed in may
+      // change only the rating summary, which is what saving a rating does.
+      allow update: if signedIn() && (
+        (resource.data.owner_id == request.auth.uid
+          && request.resource.data.owner_id == resource.data.owner_id)
+        || onlyChanges(['avg_rating', 'rating_count'])
+      );
+
+      allow delete: if signedIn() && resource.data.owner_id == request.auth.uid;
+
+      // One rating per person, keyed by their uid. Owners can't rate their own car.
+      // (Only renters with a finished trip are offered the button: that check is in the app.)
+      match /ratings/{uid} {
+        allow read: if true;
+        allow create, update: if isSelf(uid)
+          && get(/databases/$(database)/documents/cars/$(carId)).data.owner_id != uid;
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // ---- Chats ----
+    match /conversations/{conversationId} {
+      // resource == null lets the app check whether a chat exists before creating it
+      allow read: if signedIn()
+        && (resource == null || request.auth.uid in resource.data.participants);
+
+      // Only the renter starts a chat, and the id is {carId}_{renterId}
+      allow create: if signedIn()
+        && request.resource.data.renter_id == request.auth.uid
+        && request.resource.data.owner_id != request.auth.uid
+        && request.resource.data.participants.size() == 2
+        && request.auth.uid in request.resource.data.participants
+        && conversationId == request.resource.data.car_id + '_' + request.auth.uid;
+
+      // Sending a message, marking as read and "is typing" only touch these fields
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && onlyChanges(['last_message', 'last_sender_id', 'last_message_at', 'unread', 'typing']);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function chat() {
+          return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        }
+
+        allow read: if signedIn() && request.auth.uid in chat().participants;
+
+        // A message is text, a file, or both. A file must be stored under this chat.
+        allow create: if signedIn()
+          && request.auth.uid in chat().participants
+          && request.resource.data.sender_id == request.auth.uid
+          && request.resource.data.keys().hasOnly(['sender_id', 'text', 'attachment', 'created_at'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 500
+          && (request.resource.data.text.size() > 0 || 'attachment' in request.resource.data)
+          && (!('attachment' in request.resource.data) || (
+            request.resource.data.attachment.keys().hasOnly(['path', 'name', 'type', 'size'])
+            && request.resource.data.attachment.path.matches('chat-attachments/' + conversationId + '/.*')
+          ));
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Bookings ----
+    match /bookings/{bookingId} {
+      // Both people in a booking can read it. The app lists them with
+      // where('participants', 'array-contains', uid).
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+
+      // A renter asks for a car for dates. It always starts as pending.
+      allow create: if signedIn()
+        && request.resource.data.renter_id == request.auth.uid
+        && request.resource.data.owner_id != request.auth.uid
+        && request.resource.data.owner_id
+             == get(/databases/$(database)/documents/cars/$(request.resource.data.car_id)).data.owner_id
+        && request.resource.data.participants == [request.resource.data.owner_id, request.auth.uid]
+        && request.resource.data.status == 'pending'
+        && request.resource.data.days >= 1
+        && request.resource.data.end_date > request.resource.data.start_date
+        && request.resource.data.total == request.resource.data.price_per_day * request.resource.data.days;
+
+      // Only the status can change, and only along these paths:
+      //   pending  -> accepted | declined   (the owner)
+      //   pending  -> cancelled             (the renter)
+      //   accepted -> cancelled             (either of them)
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && onlyChanges(['status', 'updated_at'])
+        && (
+          (resource.data.status == 'pending'
+            && request.auth.uid == resource.data.owner_id
+            && request.resource.data.status in ['accepted', 'declined'])
+          || (resource.data.status == 'pending'
+            && request.auth.uid == resource.data.renter_id
+            && request.resource.data.status == 'cancelled')
+          || (resource.data.status == 'accepted'
+            && request.resource.data.status == 'cancelled')
+        );
+
+      allow delete: if false;
+    }
+  }
+}

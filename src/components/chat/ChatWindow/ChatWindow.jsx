@@ -4,11 +4,16 @@ import { FiArrowLeft, FiExternalLink, FiSend } from "react-icons/fi";
 import { MdDirectionsCar } from "react-icons/md";
 import { QUICK_REPLIES } from "../../../constants/chatConstants";
 import { useAttachment } from "../../../hooks/useAttachment";
+import { useBookings } from "../../../hooks/useBookings";
+import { useTyping } from "../../../hooks/useTyping";
+import { getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
+import { bookingForChat } from "../../../utils/bookings";
 import { formatDate, formatHostName } from "../../../utils/formatters";
 import FavoriteButton from "../../cars/FavoriteButton/FavoriteButton";
 import PriceTag from "../../cars/PriceTag/PriceTag";
 import RatingSummary from "../../ratings/RatingSummary/RatingSummary";
 import StatusBadge from "../../cars/StatusBadge/StatusBadge";
+import BookingBanner from "../../bookings/BookingBanner/BookingBanner";
 import AttachmentButton from "../AttachmentButton/AttachmentButton";
 import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
 import MessageBubble from "../MessageBubble/MessageBubble";
@@ -46,22 +51,32 @@ export default function ChatWindow({
 }) {
   const [draft, setDraft] = useState("");
   const attachment = useAttachment();
+  const typing = useTyping(conversation, currentUserId);
+  const { bookings } = useBookings();
+  const booking = bookingForChat(bookings, conversation);
   const messagesRef = useRef(null);
   const ownerName = formatHostName(conversation.ownerName);
-  const model = conversation.carModel || listing?.model || "";
-  const photo = conversation.carPhotoUrl || listing?.photo_url;
-  const price = conversation.carPricePerDay ?? listing?.price_per_day;
+  const { model, photo, price } = getChatCar(conversation, listing);
 
   useEffect(() => {
     if (messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, typing.otherTyping]);
+
+  // "Seen" goes under my latest message once the other person has opened the chat
+  const otherId = getOtherPerson(conversation, currentUserId).id;
+  const lastMessage = messages[messages.length - 1];
+  const seenId =
+    lastMessage?.senderId === currentUserId && (conversation.unread?.[otherId] ?? 0) === 0
+      ? lastMessage.id
+      : null;
 
   const canSend = Boolean(draft.trim() || attachment.file);
 
   // Quick replies are text only, so they never carry the pending file
   const submit = async (text, file = null) => {
+    typing.stop();
     const sent = await onSend(text, file);
     if (!sent) return;
     if (file || text === draft) {
@@ -76,7 +91,11 @@ export default function ChatWindow({
   };
 
   return (
-    <section className={styles.window} aria-label={`Chat with ${ownerName}`}>
+    <section
+      className={styles.window}
+      aria-label={`Chat with ${ownerName}`}
+      {...(sending ? {} : attachment.dropProps)}
+    >
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={onBack} aria-label="Back to inbox">
           <FiArrowLeft size={22} aria-hidden="true" />
@@ -115,6 +134,8 @@ export default function ChatWindow({
         </div>
       </div>
 
+      <BookingBanner booking={booking} />
+
       <div className={styles.messages} ref={messagesRef} aria-live="polite">
         {messages.map((message, index) => {
           const currentDay = dayKey(message.createdAt);
@@ -126,11 +147,13 @@ export default function ChatWindow({
               <MessageBubble
                 message={message}
                 isMine={message.senderId === currentUserId}
+                seen={message.id === seenId}
                 senderName={message.senderId === conversation.ownerId ? conversation.ownerName : currentUserName}
               />
             </div>
           );
         })}
+        {typing.otherTyping && <p className={styles.typing}>{ownerName} is typing…</p>}
       </div>
 
       <footer className={styles.composer}>
@@ -166,7 +189,11 @@ export default function ChatWindow({
             id="message-draft"
             className={styles.input}
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              if (event.target.value.trim()) typing.notify();
+              else typing.stop();
+            }}
             placeholder={`Write a message to ${ownerName}...`}
             autoComplete="off"
           />
