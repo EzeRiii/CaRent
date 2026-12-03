@@ -1,0 +1,147 @@
+.dialog {
+  width: min(440px, calc(100vw - var(--space-8)));
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-body);
+  font: var(--font-body);
+  box-shadow: var(--shadow-dropdown);
+}
+
+.dialog::backdrop {
+  background: rgba(31, 27, 22, 0.5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font: var(--font-title);
+}
+
+.car {
+  margin: 0;
+  font: var(--font-small);
+  color: var(--color-muted);
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.starLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.on {
+  color: var(--color-primary);
+}
+
+.starLabel:has(input:focus-visible) {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.starText {
+  margin-left: var(--space-2);
+  font: var(--font-small);
+  color: var(--color-muted);
+}
+
+/* Visually hidden but still readable by screen readers and keyboard */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.error {
+  margin: 0;
+  font: var(--font-small);
+  color: var(--color-error);
+}
+
+.formError {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+  font: var(--font-body-strong);
+}
+
+.remove {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: var(--font-small);
+  font-weight: 600;
+  color: var(--color-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 639px) {
+  .card {
+    padding: var(--space-4);
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+}

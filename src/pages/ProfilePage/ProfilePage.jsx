@@ -3,12 +3,13 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MdDirectionsCar, MdFavorite, MdFavoriteBorder, MdStar } from "react-icons/md";
 import CarGrid from "../../components/cars/CarGrid/CarGrid";
 import FilterChip from "../../components/cars/FilterChip/FilterChip";
+import MyListingsPanel from "../../components/profile/MyListingsPanel/MyListingsPanel";
 import ProfileCard from "../../components/profile/ProfileCard/ProfileCard";
 import StatTile from "../../components/profile/StatTile/StatTile";
 import Button from "../../components/common/Button/Button";
 import Toast from "../../components/common/Toast/Toast";
 import { useAuth } from "../../hooks/useAuth";
-import { useOwnerCars } from "../../hooks/useOwnerCars";
+import { useMyCars } from "../../hooks/useMyCars";
 import { useSavedCars } from "../../hooks/useSavedCars";
 import { useStartChat } from "../../hooks/useStartChat";
 import { buildPath, ROUTES } from "../../constants/routePaths";
@@ -25,7 +26,10 @@ export default function ProfilePage() {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const { cars: myCars, status: listingsStatus, retry: retryListings } = useOwnerCars(user.uid);
+  // Everything for "My listings": the cars plus mark rented / available, delete
+  const listings = useMyCars();
+  const myCars = listings.cars;
+  const listingsStatus = listings.status;
   const {
     savedCars,
     favoriteIds,
@@ -107,29 +111,36 @@ export default function ProfilePage() {
             </div>
 
             <div className={styles.panel}>
-              <div className={styles.tabs} role="group" aria-label="Show">
-                <FilterChip
-                  label={listingsReady ? `My listings (${myCars.length})` : "My listings"}
-                  selected={showingListings}
-                  onClick={() => setTab(TAB.LISTINGS)}
-                />
-                <FilterChip
-                  label={savedReady ? `Saved cars (${savedCars.length})` : "Saved cars"}
-                  selected={!showingListings}
-                  onClick={() => setTab(TAB.SAVED)}
-                />
+              <div className={styles.panelHeader}>
+                <div className={styles.tabs} role="group" aria-label="Show">
+                  <FilterChip
+                    label={listingsReady ? `My listings (${myCars.length})` : "My listings"}
+                    selected={showingListings}
+                    onClick={() => setTab(TAB.LISTINGS)}
+                  />
+                  <FilterChip
+                    label={savedReady ? `Saved cars (${savedCars.length})` : "Saved cars"}
+                    selected={!showingListings}
+                    onClick={() => setTab(TAB.SAVED)}
+                  />
+                </div>
+                {showingListings && myCars.length > 0 && (
+                  <Button to={ROUTES.CREATE_LISTING}>Create listing</Button>
+                )}
               </div>
 
               {isEmpty ? (
                 <EmptyTab listings={showingListings} />
+              ) : showingListings ? (
+                <MyListingsPanel {...listings} />
               ) : (
                 <CarGrid
-                  cars={activeCars}
-                  status={activeStatus}
+                  cars={savedCars}
+                  status={savedStatus}
                   favoriteIds={favoriteIds}
                   onFavorite={toggleFavorite}
-                  onMessage={showingListings ? undefined : startChat}
-                  onRetry={showingListings ? retryListings : retrySaved}
+                  onMessage={startChat}
+                  onRetry={retrySaved}
                   getDetailPath={buildPath.listing}
                 />
               )}

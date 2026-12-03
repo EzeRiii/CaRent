@@ -66,7 +66,7 @@ export default function AppRouter() {
       <Route element={<RequireLogin />}>
         <Route path={ROUTES.CREATE_LISTING} element={<CreateListingPage />} />
         <Route path={ROUTES.EDIT_LISTING} element={<EditListingPage />} />
-        <Route path={ROUTES.MY_LISTINGS} element={<MyListingsPage />} />
+        <Route path={ROUTES.MY_LISTINGS} element={<Navigate to={ROUTES.PROFILE} replace />} />
         <Route path={ROUTES.SAVED} element={<SavedPage />} />
         <Route path={ROUTES.INBOX} element={<MessagesPage />} />
         <Route path={ROUTES.CHAT} element={<MessagesPage />} />

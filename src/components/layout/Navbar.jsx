@@ -10,7 +10,7 @@ import './Navbar.css';
 const NAV_LINKS = [
   { to: ROUTES.BROWSE, label: 'Browse' },
   { to: ROUTES.SAVED, label: 'Saved', requiresLogin: true, message: 'Log in to see your saved cars.' },
-  { to: ROUTES.MY_LISTINGS, label: 'My Listings', requiresLogin: true, message: 'Log in to manage your listings.' },
+  { to: ROUTES.PROFILE, label: 'Profile', requiresLogin: true, message: 'Log in to view your profile.' },
 ];
 
 export default function Navbar() {
@@ -139,16 +139,6 @@ export default function Navbar() {
                     <strong>{user.name || 'Account'}</strong>
                     <span>{user.email}</span>
                   </div>
-                  <Link
-                    to={ROUTES.PROFILE}
-                    className="navbar-dropdown-item"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setOpen(false);
-                    }}
-                  >
-                    <FiUser size={16} /> My profile
-                  </Link>
                   <button className="navbar-dropdown-item" onClick={handleLogout}>
                     <FiLogOut size={16} /> Log out
                   </button>

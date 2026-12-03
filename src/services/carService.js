@@ -14,8 +14,8 @@ import {
 import { db } from "../config/firebase";
 import { CARS_FETCH_LIMIT } from "../constants/carFilters";
 import { CAR_STATUS } from "../constants/carStatus";
-import { getSampleCars } from "./sampleCars";
 import { deletePhotoByUrl, uploadCarPhoto } from "./photoService";
+import { getSampleCars } from "./sampleCars";
 
 const CARS_COLLECTION = "cars";
 const LOAD_ERROR = "Couldn't load cars. Check your connection and try again.";
@@ -45,6 +45,7 @@ function toCar(snapshot) {
 
 // The fields an owner can type into the form. Nothing else can be edited.
 // Firestore rejects `undefined`, so optional text falls back to "".
+// photoUrl is worked out separately (see resolvePhotoUrl).
 function toEditableFields(values, photoUrl) {
   return {
     model: values.model.trim(),
@@ -60,6 +61,7 @@ function toEditableFields(values, photoUrl) {
   };
 }
 
+// A newly picked file is uploaded. Otherwise the saved link is kept.
 async function resolvePhotoUrl(values) {
   if (values.photo) return uploadCarPhoto(values.photo);
   return values.photo_url?.trim() ?? "";
@@ -96,9 +98,6 @@ export async function getCarById(carId) {
 
 // One user's listings, newest first.
 export async function getCarsByOwner(uid) {
-  if (USE_SAMPLE_CARS)
-    return (await getSampleCars()).filter((c) => c.owner_id === uid);
-
   try {
     const snapshot = await getDocs(
       query(collection(db, CARS_COLLECTION), where("owner_id", "==", uid)),
@@ -137,7 +136,6 @@ export async function createCar(values, owner) {
   }
 }
 
-
 export async function updateCar(carId, values) {
   const photoUrl = await resolvePhotoUrl(values);
   try {
@@ -168,11 +166,14 @@ export async function setCarStatus(carId, status, availableFrom = null) {
   }
 }
 
-export async function deleteCar(carId) {
+// photoUrl is optional: pass the car's photo_url to delete its file as well.
+export async function deleteCar(carId, photoUrl) {
   try {
     await deleteDoc(doc(db, CARS_COLLECTION, carId));
   } catch (error) {
     console.error(error);
     throw new Error(DELETE_ERROR, { cause: error });
   }
+  // The photo isn't needed anymore. Best effort: this never throws.
+  await deletePhotoByUrl(photoUrl);
 }
