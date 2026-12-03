@@ -26,6 +26,11 @@
   --color-hover: #f4eee0;
   --color-tint: #fdeee8;
   --color-scrim: rgba(31, 27, 22, 0.55);
+  /* Page background: cream with a soft mustard glow top-right and a hint of crimson bottom-left */
+  --page-bg:
+    radial-gradient(60% 45% at 100% 0%, rgba(239, 177, 29, 0.2), transparent 70%) fixed,
+    radial-gradient(50% 45% at 0% 100%, rgba(171, 42, 75, 0.1), transparent 70%) fixed,
+    var(--color-bg);
   --color-image-shade: linear-gradient(to top, rgba(31, 27, 22, 0.55), rgba(31, 27, 22, 0));
 
   /* Typography (use with the `font` shorthand) */

@@ -5,7 +5,7 @@
   /* The navbar is sticky (84px tall on desktop), so the panel sticks just below it */
   --sticky-top: calc(84px + var(--space-6));
   min-height: 100vh;
-  background: var(--color-bg);
+  background: var(--page-bg);
   color: var(--color-body);
   font: var(--font-body);
   -webkit-font-smoothing: antialiased;
