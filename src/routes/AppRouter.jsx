@@ -6,6 +6,7 @@ import { ROUTES } from "../constants/routePaths";
 // Built pages (adjust the paths to match your folders)
 import Login from "../pages/Login";
 import Register from "../pages/Register";
+import HomePage from "../pages/HomePage/HomePage";
 import BrowsePage from "../pages/BrowsePage/BrowsePage";
 import MessagesPage from "../pages/MessagesPage/MessagesPage";
 import CreateListingPage from "../pages/CreateListingPage/CreateListingPage";
@@ -46,12 +47,8 @@ function GuestOnly() {
 export default function AppRouter() {
   return (
     <Routes>
-      {/* First page visitors see: send "/" to Browse */}
-      {ROUTES.BROWSE !== "/" && (
-        <Route path="/" element={<Navigate to={ROUTES.BROWSE} replace />} />
-      )}
-
       {/* Public: guests can see these */}
+      <Route path={ROUTES.HOME} element={<HomePage />} />
       <Route path={ROUTES.BROWSE} element={<BrowsePage />} />
       <Route path={ROUTES.LISTING} element={<ListingDetailPage />} />
       <Route path={ROUTES.USER_PROFILE} element={<UserProfilePage />} />

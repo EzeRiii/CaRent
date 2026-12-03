@@ -1,5 +1,6 @@
 export const ROUTES = {
-  BROWSE: "/",
+  HOME: "/",
+  BROWSE: "/browse",
   LOGIN: "/login",
   REGISTER: "/register",
   LISTING: "/cars/:carId",

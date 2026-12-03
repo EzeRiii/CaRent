@@ -185,7 +185,7 @@
 
 .quickReply {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: var(--target-min);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);

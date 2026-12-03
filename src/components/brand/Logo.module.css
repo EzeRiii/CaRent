@@ -1,0 +1,100 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  line-height: 1;
+}
+
+.mark {
+  flex: none;
+  overflow: visible;
+}
+
+.key {
+  transform-origin: 24px 35px;
+  transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.logo:hover .key {
+  transform: rotate(-14deg);
+}
+
+.spark {
+  transform-origin: 14px 15px;
+  animation: spark 2.6s ease-in-out infinite;
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.22em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ca {
+  color: var(--color-ink);
+}
+
+.rent {
+  color: var(--color-crimson);
+}
+
+.wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0.2em;
+  overflow: visible;
+}
+
+.wave path {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 0;
+}
+
+.logo:hover .wave path {
+  animation: draw 0.9s var(--ease-out);
+}
+
+.onDark .ca {
+  color: var(--color-cream);
+}
+
+.onDark .rent {
+  color: var(--color-primary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes spark {
+  0%, 70%, 100% { opacity: 1; transform: scale(1); }
+  80% { opacity: 0.2; transform: scale(0.8); }
+  90% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 260; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark,
+  .logo:hover .wave path {
+    animation: none;
+  }
+}
