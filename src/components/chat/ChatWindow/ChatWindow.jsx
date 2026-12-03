@@ -3,11 +3,14 @@ import { Link } from "react-router-dom";
 import { FiArrowLeft, FiExternalLink, FiSend } from "react-icons/fi";
 import { MdDirectionsCar } from "react-icons/md";
 import { QUICK_REPLIES } from "../../../constants/chatConstants";
+import { useAttachment } from "../../../hooks/useAttachment";
 import { formatDate, formatHostName } from "../../../utils/formatters";
 import FavoriteButton from "../../cars/FavoriteButton/FavoriteButton";
 import PriceTag from "../../cars/PriceTag/PriceTag";
 import RatingSummary from "../../ratings/RatingSummary/RatingSummary";
 import StatusBadge from "../../cars/StatusBadge/StatusBadge";
+import AttachmentButton from "../AttachmentButton/AttachmentButton";
+import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
 import MessageBubble from "../MessageBubble/MessageBubble";
 import styles from "./ChatWindow.module.css";
 
@@ -42,6 +45,7 @@ export default function ChatWindow({
   listingPath,
 }) {
   const [draft, setDraft] = useState("");
+  const attachment = useAttachment();
   const messagesRef = useRef(null);
   const ownerName = formatHostName(conversation.ownerName);
   const model = conversation.carModel || listing?.model || "";
@@ -54,14 +58,21 @@ export default function ChatWindow({
     }
   }, [messages]);
 
-  const submit = async (text) => {
-    const sent = await onSend(text);
-    if (sent) setDraft("");
+  const canSend = Boolean(draft.trim() || attachment.file);
+
+  // Quick replies are text only, so they never carry the pending file
+  const submit = async (text, file = null) => {
+    const sent = await onSend(text, file);
+    if (!sent) return;
+    if (file || text === draft) {
+      setDraft("");
+      attachment.clear();
+    }
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (draft.trim() && !sending) submit(draft);
+    if (canSend && !sending) submit(draft, attachment.file);
   };
 
   return (
@@ -136,7 +147,20 @@ export default function ChatWindow({
             </button>
           ))}
         </div>
+        {attachment.error && (
+          <p className={styles.attachError} role="alert">
+            {attachment.error}
+          </p>
+        )}
+        {attachment.file && (
+          <AttachmentPreview
+            file={attachment.file}
+            onRemove={attachment.clear}
+            disabled={sending}
+          />
+        )}
         <form className={styles.form} onSubmit={handleSubmit}>
+          <AttachmentButton onPick={attachment.pick} disabled={sending} />
           <label className={styles.visuallyHidden} htmlFor="message-draft">Write a message</label>
           <input
             id="message-draft"
@@ -146,7 +170,7 @@ export default function ChatWindow({
             placeholder={`Write a message to ${ownerName}...`}
             autoComplete="off"
           />
-          <button type="submit" className={styles.send} disabled={!draft.trim() || sending}>
+          <button type="submit" className={styles.send} disabled={!canSend || sending}>
             <span>Send</span>
             <FiSend size={17} aria-hidden="true" />
           </button>

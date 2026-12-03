@@ -166,11 +166,35 @@ export function validateCarForm(values) {
 }
 export const MAX_MESSAGE_LENGTH = 500;
 
-export function validateMessage(text) {
+// A message can be text, a file, or both
+export function validateMessage(text, hasAttachment = false) {
   const trimmed = text.trim();
-  if (!trimmed) return "Message can't be empty.";
+  if (!trimmed && !hasAttachment) return "Message can't be empty.";
   if (trimmed.length > MAX_MESSAGE_LENGTH) {
     return `Message must be ${MAX_MESSAGE_LENGTH} characters or less.`;
+  }
+  return "";
+}
+
+// ---- Chat attachments ----
+export const MAX_ATTACHMENT_MB = 10;
+export const ATTACHMENT_TYPES = {
+  "image/jpeg": "JPG",
+  "image/png": "PNG",
+  "image/webp": "WebP",
+  "application/pdf": "PDF",
+  "application/msword": "Word",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "Word",
+};
+export const ATTACHMENT_ACCEPT = Object.keys(ATTACHMENT_TYPES).join(",");
+export const ATTACHMENT_HINT = `Photos, PDF or Word files, up to ${MAX_ATTACHMENT_MB} MB.`;
+
+export function validateAttachment(file) {
+  if (!file) return "";
+  if (!ATTACHMENT_TYPES[file.type]) return `That file type isn't supported. ${ATTACHMENT_HINT}`;
+  if (file.size === 0) return "That file is empty.";
+  if (file.size > MAX_ATTACHMENT_MB * 1024 * 1024) {
+    return `That file is too large. The limit is ${MAX_ATTACHMENT_MB} MB.`;
   }
   return "";
 }

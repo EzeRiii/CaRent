@@ -86,11 +86,11 @@ export default function MessagesPage() {
   const goBack = () => navigate(ROUTES.INBOX);
   const handleRetry = () => window.location.reload();
 
-  const handleSend = async (text) => {
+  const handleSend = async (text, file) => {
     setSending(true);
     setSendError("");
     try {
-      await send(text);
+      await send(text, file);
       return true;
     } catch (error) {
       setSendError(error.message);

@@ -3,7 +3,8 @@ import {
   query, where, orderBy, limit, onSnapshot, increment, serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { validateMessage } from "../utils/validators";
+import { validateAttachment, validateMessage } from "../utils/validators";
+import { deletePhotoByUrl, uploadChatAttachment } from "./photoService";
 
 const CONVERSATIONS = "conversations";
 const MESSAGES = "messages";
@@ -34,13 +35,26 @@ function toConversation(id, data) {
   };
 }
 
+function toAttachment(data) {
+  // Only https links are shown, so a hand-edited message can't plant a script link
+  if (typeof data?.url !== "string" || !data.url.startsWith("https://")) return null;
+  return { url: data.url, name: data.name ?? "File", type: data.type ?? "", size: data.size ?? 0 };
+}
+
 function toMessage(id, data) {
   return {
     id,
     senderId: data.sender_id,
-    text: data.text,
+    text: data.text ?? "",
+    attachment: toAttachment(data.attachment),
     createdAt: toMillis(data.created_at),
   };
+}
+
+// What the inbox shows as the last message when it has no text
+function previewOf(text, file) {
+  if (text) return text;
+  return file.type.startsWith("image/") ? "Sent a photo" : "Sent a file";
 }
 
 const LIVE = { serverTimestamps: "estimate" }; // no null time right after sending
@@ -84,9 +98,9 @@ export async function openConversation(car, renter) {
   }
 }
 
-// sender: { uid }
-export async function sendMessage(conversation, sender, text) {
-  const error = validateMessage(text);
+// sender: { uid }   file: optional File (photo, PDF or Word), sent with or without text
+export async function sendMessage(conversation, sender, text, file = null) {
+  const error = validateMessage(text, Boolean(file)) || validateAttachment(file);
   if (error) throw new Error(error);
 
   const trimmed = text.trim();
@@ -98,16 +112,20 @@ export async function sendMessage(conversation, sender, text) {
   const conversationRef = doc(db, CONVERSATIONS, conversation.id);
   const messageRef = doc(collection(conversationRef, MESSAGES));
 
+  // Upload first so a message never points at a file that isn't there
+  const url = file ? await uploadChatAttachment(file) : "";
+
   try {
     // One batch: the message and the chat summary save together or not at all
     const batch = writeBatch(db);
     batch.set(messageRef, {
       sender_id: sender.uid,
       text: trimmed,
+      ...(file && { attachment: { url, name: file.name, type: file.type, size: file.size } }),
       created_at: serverTimestamp(),
     });
     batch.update(conversationRef, {
-      last_message: trimmed,
+      last_message: file ? previewOf(trimmed, file) : trimmed,
       last_sender_id: sender.uid,
       last_message_at: serverTimestamp(),
       [`unread.${receiverId}`]: increment(1),
@@ -115,6 +133,7 @@ export async function sendMessage(conversation, sender, text) {
     await batch.commit();
   } catch (err) {
     console.error(err);
+    if (url) deletePhotoByUrl(url); // don't leave an unused upload behind
     throw new Error("Message not sent. Please try again.", { cause: err });
   }
 }

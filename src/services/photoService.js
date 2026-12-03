@@ -3,12 +3,21 @@ import { auth, storage } from "../config/firebase";
 
 const PHOTO_FOLDER = "car-photos";
 const PROFILE_PHOTO_FOLDER = "profile-photos";
+const ATTACHMENT_FOLDER = "chat-attachments";
 const UPLOAD_ERROR = "Photo upload failed. Check your connection and try again.";
-const LOGIN_ERROR = "Please log in to upload a photo.";
-const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const LOGIN_ERROR = "Please log in to upload a file.";
+const ATTACHMENT_ERROR = "File upload failed. Check your connection and try again.";
+const EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+};
 
 // Uploads to {folder}/{uid}/{random}.ext and returns the public URL.
-async function uploadPhoto(folder, file) {
+async function uploadPhoto(folder, file, failMessage = UPLOAD_ERROR) {
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error(LOGIN_ERROR);
 
@@ -20,7 +29,7 @@ async function uploadPhoto(folder, file) {
     return await getDownloadURL(photoRef);
   } catch (error) {
     console.error(error);
-    throw new Error(UPLOAD_ERROR, { cause: error });
+    throw new Error(failMessage, { cause: error });
   }
 }
 
@@ -30,6 +39,11 @@ export function uploadCarPhoto(file) {
 
 export function uploadProfilePhoto(file) {
   return uploadPhoto(PROFILE_PHOTO_FOLDER, file);
+}
+
+// A file shared in a chat (photo, PDF or Word). Same path rule as the photos above.
+export function uploadChatAttachment(file) {
+  return uploadPhoto(ATTACHMENT_FOLDER, file, ATTACHMENT_ERROR);
 }
 
 // Best effort: never throws. Links that aren't ours (sample cars) are ignored.

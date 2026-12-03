@@ -75,3 +75,11 @@ export function formatTimeAgo(date, now = new Date()) {
 export function formatMonthYear(date) {
   return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
+
+// 482 -> "482 B", 52340 -> "51 KB", 3.2 MB -> "3.1 MB"
+export function formatFileSize(bytes) {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
