@@ -10,6 +10,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useCars } from "../../hooks/useCars";
 import { useCarFilters } from "../../hooks/useCarFilters";
 import { useFavorites } from "../../hooks/useFavorites";
+import { useScrollProgress } from "../../hooks/useScrollProgress";
 import { filterCars, sortCars } from "../../utils/filterCars";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { AUTH_REASON, AUTH_REASON_TEXT } from "../../constants/authReasons";
@@ -55,6 +56,8 @@ export default function BrowsePage() {
     clearError,
   } = useFavorites();
   const headingRef = useRef(null);
+  const pageRef = useRef(null);
+  useScrollProgress(pageRef);
 
   // Search box text. Typing updates the URL after a short pause;
   // Enter or the Search button applies it right away.
@@ -136,20 +139,34 @@ export default function BrowsePage() {
   const isReady = status === LOAD_STATUS.READY;
 
   return (
-    <main className={styles.page}>
+    <main ref={pageRef} className={styles.page}>
       <div className={styles.inner}>
-        <SearchBar
-          value={{ query: searchText, area: filters.area }}
-          onChange={handleSearchChange}
-          onSubmit={handleSearchSubmit}
-        />
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>
+            <span className={styles.dot} /> Peer-to-peer car rental in Cebu
+          </p>
+          <p className={styles.lede}>
+            Find the right car, <span className={styles.ledeAccent}>near you.</span>
+          </p>
+        </div>
 
-        <FilterBar
-          filters={filters}
-          onChange={handleFilterChange}
-          onClear={clearFilters}
-          showClear={hasActiveFilters}
-        />
+        {/* One panel: search and filters belong together */}
+        <section className={styles.panel} aria-label="Search and filters">
+          <SearchBar
+            value={{ query: searchText, area: filters.area }}
+            onChange={handleSearchChange}
+            onSubmit={handleSearchSubmit}
+          />
+
+          <div className={styles.filters}>
+            <FilterBar
+              filters={filters}
+              onChange={handleFilterChange}
+              onClear={clearFilters}
+              showClear={hasActiveFilters}
+            />
+          </div>
+        </section>
 
         <section className={styles.results} aria-labelledby="results-heading">
           <ResultsHeader
