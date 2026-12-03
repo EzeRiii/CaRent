@@ -31,6 +31,12 @@
     radial-gradient(60% 45% at 100% 0%, rgba(239, 177, 29, 0.2), transparent 70%) fixed,
     radial-gradient(50% 45% at 0% 100%, rgba(171, 42, 75, 0.1), transparent 70%) fixed,
     var(--color-bg);
+  /* Richer page background for the browsing pages: a warm band under the navbar plus stronger corner glows */
+  --page-bg-rich:
+    linear-gradient(180deg, rgba(239, 177, 29, 0.22) 0, rgba(239, 177, 29, 0) 360px) no-repeat,
+    radial-gradient(60% 45% at 100% 0%, rgba(239, 177, 29, 0.3), transparent 70%) fixed,
+    radial-gradient(55% 50% at 0% 100%, rgba(171, 42, 75, 0.16), transparent 70%) fixed,
+    var(--color-bg);
   --color-image-shade: linear-gradient(to top, rgba(31, 27, 22, 0.55), rgba(31, 27, 22, 0));
 
   /* Typography (use with the `font` shorthand) */
@@ -62,6 +68,8 @@
   --shadow-card: 0 1px 2px rgba(31, 27, 22, 0.06);
   --shadow-card-hover: 0 6px 16px rgba(31, 27, 22, 0.12);
   --shadow-dropdown: 0 8px 24px rgba(43, 33, 24, 0.16);
+  --shadow-lift: 0 2px 4px rgba(43, 33, 24, 0.08), 0 10px 22px rgba(43, 33, 24, 0.1);
+  --shadow-lift-hover: 0 4px 8px rgba(43, 33, 24, 0.1), 0 18px 36px rgba(43, 33, 24, 0.18);
   --shadow-pop: 0 24px 48px rgba(43, 33, 24, 0.22);
 
   /* Layout */

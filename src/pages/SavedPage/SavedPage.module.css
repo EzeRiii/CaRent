@@ -1,6 +1,6 @@
 .page {
   padding: var(--space-6) var(--space-4) var(--space-10);
-  background: var(--page-bg);
+  background: var(--page-bg-rich);
   min-height: 100%;
 }
 

@@ -1,7 +1,7 @@
 .page {
   --page-gutter: var(--space-10);
   min-height: 100vh;
-  background: var(--page-bg);
+  background: var(--page-bg-rich);
   color: var(--color-body);
   font: var(--font-body);
   -webkit-font-smoothing: antialiased;
