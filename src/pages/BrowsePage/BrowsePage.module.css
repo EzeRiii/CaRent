@@ -1,7 +1,18 @@
 .page {
   --page-gutter: var(--space-10);
   min-height: 100vh;
-  background: var(--page-bg);
+  --scroll: 0.2;
+  /* The glows drift and the crimson deepens as you scroll; reduced motion keeps the resting position */
+  background:
+    linear-gradient(180deg, rgba(239, 177, 29, 0.22) 0, rgba(239, 177, 29, 0) 360px) no-repeat,
+    radial-gradient(60% 45% at 100% calc(var(--scroll) * 65%), rgba(239, 177, 29, 0.3), transparent 70%) fixed,
+    radial-gradient(
+        55% 50% at calc(var(--scroll) * 45%) 100%,
+        rgb(171 42 75 / calc(0.1 + var(--scroll) * 0.14)),
+        transparent 70%
+      )
+      fixed,
+    var(--color-bg);
   color: var(--color-body);
   font: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -15,17 +26,84 @@
 .inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8); /* big gaps between groups: intro, search and filters, results */
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--page-gutter) var(--space-10);
+  padding: var(--space-8) var(--page-gutter) var(--space-10);
 }
 
+/* Intro: same voice as the home page hero */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: calc(var(--space-4) * -1); /* sits close to the panel it introduces */
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font: var(--font-caption);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-crimson);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+
+.lede {
+  margin: 0;
+  font: 800 clamp(28px, 3.6vw, 44px) / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+.ledeAccent {
+  color: var(--color-crimson);
+}
+
+/* Search + filters in one tile, like the bento tiles on the home page */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 1.5);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.filters {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Results stay close to their own heading */
 .results {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  margin-top: var(--space-2); /* 32px between FilterBar and ResultsHeader */
+  gap: var(--space-4);
+}
+
+@keyframes dot-pulse {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
 }
 
 .more {
@@ -41,6 +119,12 @@
   color: var(--color-muted);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
 @media (max-width: 1023px) {
   .page {
     --page-gutter: var(--space-6);
@@ -50,5 +134,9 @@
 @media (max-width: 639px) {
   .page {
     --page-gutter: var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-4);
   }
 }
