@@ -1,7 +1,7 @@
 .page {
   --page-gutter: var(--space-10);
   min-height: 100vh;
-  background: var(--color-bg);
+  background: var(--page-bg);
   color: var(--color-body);
   font: var(--font-body);
 }
