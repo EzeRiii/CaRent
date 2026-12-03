@@ -8,6 +8,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { friendlyMessage } from "../utils/errors";
 
 // Favorites live at users/{uid}/favorites/{carId}
 const favoritesCollection = (uid) => collection(db, "users", uid, "favorites");
@@ -27,7 +28,7 @@ export async function getFavorites(uid) {
     }));
   } catch (error) {
     console.error(error);
-    throw new Error(LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(LOAD_ERROR, error), { cause: error });
   }
 }
 
@@ -41,7 +42,7 @@ export async function addFavorite(uid, carId) {
     await setDoc(favoriteDoc(uid, carId), { created_at: serverTimestamp() });
   } catch (error) {
     console.error(error);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }
 
@@ -50,7 +51,7 @@ export async function removeFavorite(uid, carId) {
     await deleteDoc(favoriteDoc(uid, carId));
   } catch (error) {
     console.error(error);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }
 
@@ -64,6 +65,6 @@ export async function clearFavorites(uid, carIds) {
     }
   } catch (error) {
     console.error(error);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }

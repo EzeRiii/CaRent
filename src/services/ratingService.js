@@ -8,6 +8,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { friendlyMessage } from "../utils/errors";
 
 const CARS = "cars";
 const RATINGS = "ratings";
@@ -53,7 +54,7 @@ export async function getRatings(carId) {
       );
   } catch (error) {
     console.error(error);
-    throw new Error(LOAD_ERROR, { cause: error });
+    throw new Error(friendlyMessage(LOAD_ERROR, error), { cause: error });
   }
 }
 
@@ -102,7 +103,7 @@ export async function saveRating(carId, user, { stars, comment }) {
   } catch (error) {
     if (error.message === CAR_GONE_ERROR) throw error;
     console.error(error);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }
 
@@ -144,6 +145,6 @@ export async function removeRating(carId, uid) {
   } catch (error) {
     if (error.message === CAR_GONE_ERROR) throw error;
     console.error(error);
-    throw new Error(REMOVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(REMOVE_ERROR, error), { cause: error });
   }
 }

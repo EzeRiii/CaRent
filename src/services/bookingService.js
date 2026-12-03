@@ -21,6 +21,7 @@ import {
   validateBookingDates,
 } from "../utils/bookings";
 import { formatPrice } from "../utils/formatters";
+import { friendlyMessage } from "../utils/errors";
 
 const BOOKINGS = "bookings";
 const SAVE_ERROR = "Couldn't send the request. Please try again.";
@@ -135,7 +136,7 @@ export async function createBooking(car, renter, { start, end }, existing = []) 
     return ref.id;
   } catch (error) {
     console.error(error);
-    throw new Error(SAVE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(SAVE_ERROR, error), { cause: error });
   }
 }
 
@@ -155,7 +156,7 @@ export async function setBookingStatus(booking, uid, next) {
     });
   } catch (error) {
     console.error(error);
-    throw new Error(UPDATE_ERROR, { cause: error });
+    throw new Error(friendlyMessage(UPDATE_ERROR, error), { cause: error });
   }
   await tellInChat(booking, uid, MESSAGE[next](booking));
 }

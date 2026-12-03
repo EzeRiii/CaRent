@@ -1,5 +1,6 @@
 import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { auth, storage } from "../config/firebase";
+import { friendlyMessage } from "../utils/errors";
 
 const PHOTO_FOLDER = "car-photos";
 const PROFILE_PHOTO_FOLDER = "profile-photos";
@@ -29,7 +30,7 @@ async function uploadPhoto(folder, file, failMessage = UPLOAD_ERROR) {
     return await getDownloadURL(photoRef);
   } catch (error) {
     console.error(error);
-    throw new Error(failMessage, { cause: error });
+    throw new Error(friendlyMessage(failMessage, error), { cause: error });
   }
 }
 
@@ -56,7 +57,7 @@ export async function uploadChatAttachment(file, conversationId) {
     return path;
   } catch (error) {
     console.error(error);
-    throw new Error(ATTACHMENT_ERROR, { cause: error });
+    throw new Error(friendlyMessage(ATTACHMENT_ERROR, error), { cause: error });
   }
 }
 
