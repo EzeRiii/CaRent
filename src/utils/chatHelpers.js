@@ -73,3 +73,16 @@ export function formatChatTime(ms) {
     day: "numeric",
   });
 }
+// How many unread messages each chat has for this user: { [conversationId]: count }
+export function unreadCounts(conversations, uid) {
+  return Object.fromEntries(conversations.map((c) => [c.id, c.unread?.[uid] ?? 0]));
+}
+
+// The chats that just got a new message from the other person: their unread count went up
+// since `before` (a chat that wasn't there before counts from 0). Newest first, as given.
+export function findIncomingChats(before, conversations, uid) {
+  return conversations
+    .filter((c) => c.lastSenderId !== uid)
+    .filter((c) => (c.unread?.[uid] ?? 0) > (before[c.id] ?? 0))
+    .map((c) => c.id);
+}

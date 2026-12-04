@@ -5,6 +5,7 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import SkipLink from "./components/layout/SkipLink";
 import ChatDock from "./components/chat/ChatDock/ChatDock";
+import NewMessageNotice from "./components/chat/NewMessageNotice/NewMessageNotice";
 import BookingsProvider from "./context/BookingsProvider";
 import ChatDockProvider from "./context/ChatDockProvider";
 import LoginPromptProvider from "./context/LoginPromptProvider";
@@ -59,6 +60,7 @@ export default function App() {
             {SHOW_FOOTER_ON.includes(pathname) && <Footer />}
           </div>
           <ChatDock />
+          <NewMessageNotice />
         </ChatDockProvider>
       </BookingsProvider>
     </LoginPromptProvider>
