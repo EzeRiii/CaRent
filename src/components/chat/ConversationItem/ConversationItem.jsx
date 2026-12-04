@@ -1,6 +1,7 @@
 import { MdDirectionsCar } from "react-icons/md";
 import { CAR_STATUS } from "../../../constants/carStatus";
-import { formatDate, formatHostName, formatPrice, getInitials } from "../../../utils/formatters";
+import { formatDate, formatHostName, formatPrice } from "../../../utils/formatters";
+import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import { getChatCar } from "../../../utils/chatHelpers";
 import StatusBadge from "../../cars/StatusBadge/StatusBadge";
 import styles from "./ConversationItem.module.css";
@@ -18,7 +19,8 @@ function formatConversationTime(timestamp) {
   return formatDate(date);
 }
 
-export default function ConversationItem({ conversation, listing, active, unread, onSelect }) {
+// person: the other person in the chat, from getChatPerson ({ name, photoUrl })
+export default function ConversationItem({ conversation, person, listing, active, unread, onSelect }) {
   const { model, photo, price } = getChatCar(conversation, listing);
 
   return (
@@ -29,12 +31,12 @@ export default function ConversationItem({ conversation, listing, active, unread
       aria-current={active ? "true" : undefined}
     >
       <span className={styles.avatar} aria-hidden="true">
-        {getInitials(conversation.ownerName)}
+        <ChatAvatar name={person.name} photoUrl={person.photoUrl} size={44} />
       </span>
       {unread && <span className={styles.unreadDot} aria-label="Unread" />}
       <span className={styles.content}>
         <span className={styles.top}>
-          <span className={styles.name}>{formatHostName(conversation.ownerName)}</span>
+          <span className={styles.name}>{formatHostName(person.name)}</span>
           {listing?.status === CAR_STATUS.RENTED && (
             <StatusBadge status={CAR_STATUS.RENTED} />
           )}

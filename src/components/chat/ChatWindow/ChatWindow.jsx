@@ -5,10 +5,11 @@ import { MdDirectionsCar } from "react-icons/md";
 import { QUICK_REPLIES } from "../../../constants/chatConstants";
 import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
-import { useUserProfile } from "../../../hooks/useUserProfile";
+import { usePublicProfile } from "../../../hooks/usePublicProfiles";
 import { useBookings } from "../../../hooks/useBookings";
 import { useTyping } from "../../../hooks/useTyping";
-import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
+import { buildPath } from "../../../constants/routePaths";
+import { canShowSeen, getChatCar, getChatPerson, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatDate, formatHostName } from "../../../utils/formatters";
 import FavoriteButton from "../../cars/FavoriteButton/FavoriteButton";
@@ -18,6 +19,7 @@ import StatusBadge from "../../cars/StatusBadge/StatusBadge";
 import BookingBanner from "../../bookings/BookingBanner/BookingBanner";
 import AttachmentButton from "../AttachmentButton/AttachmentButton";
 import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
+import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import MessageBubble from "../MessageBubble/MessageBubble";
 import styles from "./ChatWindow.module.css";
 
@@ -57,12 +59,16 @@ export default function ChatWindow({
   const { user } = useAuth();
   const myPrivacy = normalizeChatPrivacy(user?.chat_privacy);
   const otherId = getOtherPerson(conversation, currentUserId).id;
-  const { profile: otherProfile } = useUserProfile(otherId);
+  const otherProfile = usePublicProfile(otherId);
+  // The other person as they are now (current name and photo), whether they own the car or rent it
+  const person = getChatPerson(conversation, currentUserId, otherProfile);
+  const otherIsOwner = otherId === conversation.ownerId;
+  const profilePath = buildPath.userProfile(otherId);
   const typing = useTyping(conversation, currentUserId, myPrivacy.show_typing);
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
   const messagesRef = useRef(null);
-  const ownerName = formatHostName(conversation.ownerName);
+  const otherName = formatHostName(person.name);
   const { model, photo, price } = getChatCar(conversation, listing);
 
   useEffect(() => {
@@ -104,17 +110,24 @@ export default function ChatWindow({
   return (
     <section
       className={styles.window}
-      aria-label={`Chat with ${ownerName}`}
+      aria-label={`Chat with ${otherName}`}
       {...attachment.dropProps}
     >
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={onBack} aria-label="Back to inbox">
           <FiArrowLeft size={22} aria-hidden="true" />
         </button>
-        <span className={styles.ownerAvatar} aria-hidden="true">{ownerName.charAt(0)}</span>
+        <Link to={profilePath} className={styles.personLink} title={`View ${otherName}'s profile`}>
+          <ChatAvatar name={person.name} photoUrl={person.photoUrl} size={42} />
+        </Link>
         <div className={styles.ownerInfo}>
-          <h2 className={styles.ownerName}>{ownerName}</h2>
-          {listing && (
+          <h2 className={styles.ownerName}>
+            <Link to={profilePath} className={styles.nameLink}>
+              {otherName}
+            </Link>
+          </h2>
+          {/* The car's rating and pickup area describe the owner, so only show them for the owner */}
+          {listing && otherIsOwner && (
             <div className={styles.ownerMeta}>
               <RatingSummary avg={listing.avg_rating} count={listing.rating_count} />
               {listing.location && <span>{listing.location}</span>}
@@ -159,14 +172,16 @@ export default function ChatWindow({
                 message={message}
                 isMine={message.senderId === currentUserId}
                 seen={message.id === seenId}
+                senderPhoto={person.photoUrl}
+                profilePath={profilePath}
                 onRetry={onRetry}
                 onDiscard={onDiscard}
-                senderName={message.senderId === conversation.ownerId ? conversation.ownerName : currentUserName}
+                senderName={message.senderId === currentUserId ? currentUserName : person.name}
               />
             </div>
           );
         })}
-        {typing.otherTyping && <p className={styles.typing}>{ownerName} is typing…</p>}
+        {typing.otherTyping && <p className={styles.typing}>{otherName} is typing…</p>}
       </div>
 
       <footer className={styles.composer}>
@@ -205,7 +220,7 @@ export default function ChatWindow({
               if (event.target.value.trim()) typing.notify();
               else typing.stop();
             }}
-            placeholder={`Write a message to ${ownerName}...`}
+            placeholder={`Write a message to ${otherName}...`}
             autoComplete="off"
           />
           <button type="submit" className={styles.send} disabled={!canSend}>

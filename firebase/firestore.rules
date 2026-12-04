@@ -21,9 +21,10 @@ service cloud.firestore {
 
     // ---- Users and their saved cars ----
     match /users/{uid} {
-      // Public profiles are shown to guests. Note the email is stored in this same document.
+      // Public profiles, shown to everyone (guests too). Never holds the email: that stays in
+      // Firebase Auth, and this rule refuses any write that would put one here.
       allow read: if true;
-      allow create, update: if isSelf(uid);
+      allow create, update: if isSelf(uid) && !('email' in request.resource.data);
       allow delete: if false;
 
       match /favorites/{carId} {

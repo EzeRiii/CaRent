@@ -266,7 +266,7 @@ async function seed() {
   for (const entry of OWNERS) {
     const user = await signInAs(entry);
     users[entry[0]] = { uid: user.uid, name: entry[1] };
-    await put(doc(db, "users", user.uid), { name: entry[1], email: user.email, created_at: serverTimestamp() });
+    await put(doc(db, "users", user.uid), { name: entry[1], created_at: serverTimestamp() });
     let count = 0;
     for (const [i, row] of CARS.entries()) {
       if (ownerKey(i) !== entry[0]) continue;
@@ -285,7 +285,7 @@ async function seed() {
   for (const [ri, entry] of RENTERS.entries()) {
     const user = await signInAs(entry);
     const me = { uid: user.uid, name: entry[1] };
-    await put(doc(db, "users", me.uid), { name: me.name, email: user.email, created_at: serverTimestamp() });
+    await put(doc(db, "users", me.uid), { name: me.name, created_at: serverTimestamp() });
 
     for (const i of [ri, ri + 4, ri + 9]) {
       await put(doc(db, "users", me.uid, "favorites", carId(i % CARS.length)), { saved_at: serverTimestamp() });

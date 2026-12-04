@@ -6,9 +6,10 @@ import FilterChip from "../../cars/FilterChip/FilterChip";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useLiveCars } from "../../../hooks/useLiveCars";
+import { usePublicProfiles } from "../../../hooks/usePublicProfiles";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { ROUTES } from "../../../constants/routePaths";
-import { formatChatTime, getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
+import { formatChatTime, getChatCar, getChatPerson, getOtherPerson } from "../../../utils/chatHelpers";
 import styles from "./ChatsPanel.module.css";
 
 const TAB = { ALL: "all", UNREAD: "unread" };
@@ -20,6 +21,8 @@ export default function ChatsPanel() {
   const [tab, setTab] = useState(TAB.ALL);
   const [search, setSearch] = useState("");
   const liveCars = useLiveCars(conversations.map((chat) => chat.carId));
+  const profiles = usePublicProfiles(conversations.map((chat) => getOtherPerson(chat, user.uid).id));
+  const personFor = (chat) => getChatPerson(chat, user.uid, profiles[getOtherPerson(chat, user.uid).id]);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -28,12 +31,12 @@ export default function ChatsPanel() {
         return false;
       }
       if (!term) return true;
-      const name = getOtherPerson(chat, user.uid).name;
+      const name = getChatPerson(chat, user.uid, profiles[getOtherPerson(chat, user.uid).id]).name;
       return [name, getChatCar(chat, liveCars[chat.carId]).model, chat.lastMessage].some((text) =>
         (text ?? "").toLowerCase().includes(term),
       );
     });
-  }, [conversations, liveCars, tab, search, user.uid]);
+  }, [conversations, liveCars, profiles, tab, search, user.uid]);
 
   let list;
   if (status === LOAD_STATUS.LOADING) {
@@ -52,7 +55,7 @@ export default function ChatsPanel() {
     list = (
       <ul className={styles.list}>
         {visible.map((chat) => {
-          const person = getOtherPerson(chat, user.uid);
+          const person = personFor(chat);
           const unread = (chat.unread?.[user.uid] ?? 0) > 0;
           const mine = chat.lastSenderId === user.uid;
           return (
@@ -62,7 +65,7 @@ export default function ChatsPanel() {
                 className={styles.row}
                 onClick={() => openChat(chat.id)}
               >
-                <ChatAvatar name={person.name} size={48} />
+                <ChatAvatar name={person.name} photoUrl={person.photoUrl} size={48} />
                 <span className={styles.rowText}>
                   <span className={styles.name}>{person.name}</span>
                   <span

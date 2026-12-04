@@ -23,6 +23,26 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* The other person's photo opens their public profile */
+.personLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  border-radius: var(--radius-pill);
+}
+
+.personLink:hover {
+  opacity: 0.85;
+}
+
+.personLink:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .minimized .header {
   border-bottom: none;
 }

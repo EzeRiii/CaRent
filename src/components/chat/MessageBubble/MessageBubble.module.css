@@ -20,9 +20,10 @@
   height: 32px;
   place-items: center;
   border-radius: var(--radius-pill);
-  background: var(--color-bg);
-  color: var(--color-body);
-  font: var(--font-caption);
+}
+
+a.avatar:hover {
+  opacity: 0.85;
 }
 
 .message {

@@ -1,6 +1,7 @@
 import { MdSearch } from "react-icons/md";
 import { INBOX_FILTER } from "../../../constants/chatConstants";
-import { getChatCar } from "../../../utils/chatHelpers";
+import { usePublicProfiles } from "../../../hooks/usePublicProfiles";
+import { getChatCar, getChatPerson, getOtherPerson } from "../../../utils/chatHelpers";
 import ConversationItem from "../ConversationItem/ConversationItem";
 import styles from "./ConversationList.module.css";
 
@@ -16,6 +17,13 @@ export default function ConversationList({
   onSelectConversation,
   unreadCount,
 }) {
+  // Everyone I'm chatting with, as they are now (current name and photo)
+  const profiles = usePublicProfiles(
+    conversations.map((conversation) => getOtherPerson(conversation, currentUserId).id),
+  );
+  const personFor = (conversation) =>
+    getChatPerson(conversation, currentUserId, profiles[getOtherPerson(conversation, currentUserId).id]);
+
   const visibleConversations = conversations.filter((conversation) => {
     if (filter === INBOX_FILTER.UNREAD && !(conversation.unread?.[currentUserId] > 0)) {
       return false;
@@ -23,7 +31,7 @@ export default function ConversationList({
     if (filter === INBOX_FILTER.ARCHIVED) return false;
     const listing = carsById[conversation.carId];
     const text = [
-      conversation.ownerName,
+      personFor(conversation).name,
       getChatCar(conversation, listing).model,
       conversation.lastMessage,
       listing?.location,
@@ -80,6 +88,7 @@ export default function ConversationList({
             <ConversationItem
               key={conversation.id}
               conversation={conversation}
+              person={personFor(conversation)}
               listing={carsById[conversation.carId]}
               active={conversation.id === activeId}
               unread={(conversation.unread?.[currentUserId] ?? 0) > 0}
