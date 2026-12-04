@@ -18,6 +18,7 @@ export default function ChatAvatar({ name, size = 40, photoUrl = "" }) {
           className={styles.photo}
           src={photoUrl}
           alt=""
+          loading="lazy"
           onError={() => setFailedUrl(photoUrl)}
         />
       ) : (

@@ -6,6 +6,7 @@ import AttachmentButton from "../AttachmentButton/AttachmentButton";
 import AttachmentPreview from "../AttachmentPreview/AttachmentPreview";
 import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import MessageAttachment from "../MessageAttachment/MessageAttachment";
+import MessageStatus from "../MessageStatus/MessageStatus";
 import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
 import { useBookings } from "../../../hooks/useBookings";
@@ -36,6 +37,8 @@ export default function ChatBox({ conversationId, minimized }) {
     messages,
     status: messagesStatus,
     send,
+    retry,
+    discard,
   } = useMessages(minimized ? null : conversation);
 
   const attachment = useAttachment();
@@ -49,7 +52,6 @@ export default function ChatBox({ conversationId, minimized }) {
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const listRef = useRef(null);
 
@@ -69,20 +71,19 @@ export default function ChatBox({ conversationId, minimized }) {
     navigate(buildPath.chat(conversationId));
   };
 
-  const handleSubmit = async (e) => {
+  // Sending is instant: the message shows with "Sending…" and the composer clears.
+  // Only a message that can't be sent at all is refused here (the composer keeps it).
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (sending || (!text.trim() && !attachment.file)) return;
-    setSending(true);
+    if (!text.trim() && !attachment.file) return;
     setError("");
     typing.stop();
     try {
-      await send(text, attachment.file);
+      send(text, attachment.file);
       setText("");
       attachment.clear();
     } catch (err) {
       setError(err.message);
-    } finally {
-      setSending(false);
     }
   };
 
@@ -114,9 +115,10 @@ export default function ChatBox({ conversationId, minimized }) {
     );
   } else {
     // "Seen" goes under my latest message once the other person has opened the chat
-    const last = messages[messages.length - 1];
+    // (messages still on their way don't count)
+    const last = messages.findLast((message) => !message.pending);
     const seenId =
-      last.senderId === user.uid &&
+      last?.senderId === user.uid &&
       (conversation.unread?.[other.id] ?? 0) === 0 &&
       canShowSeen(myPrivacy, otherProfile?.chat_privacy ?? null)
         ? last.id
@@ -129,7 +131,9 @@ export default function ChatBox({ conversationId, minimized }) {
           className={`${styles.row} ${mine ? styles.mine : ""}`}
         >
           <div
-            className={styles.bubble}
+            className={`${styles.bubble} ${
+              !message.text && message.attachment?.type?.startsWith("image/") ? styles.photoOnly : ""
+            }`}
             title={
               message.createdAt
                 ? new Date(message.createdAt).toLocaleString("en-PH", {
@@ -140,10 +144,13 @@ export default function ChatBox({ conversationId, minimized }) {
             }
           >
             {message.attachment && (
-              <MessageAttachment attachment={message.attachment} />
+              <MessageAttachment attachment={message.attachment} sending={message.pending === "sending"} />
             )}
             {message.text && <p className={styles.text}>{message.text}</p>}
           </div>
+          {message.pending && (
+            <MessageStatus message={message} onRetry={retry} onDiscard={discard} />
+          )}
           {message.id === seenId && <span className={styles.seen}>Seen</span>}
         </div>
       );
@@ -154,7 +161,7 @@ export default function ChatBox({ conversationId, minimized }) {
     <section
       className={`${styles.box} ${minimized ? styles.minimized : ""}`}
       aria-label={`Chat with ${name}`}
-      {...(sending ? {} : attachment.dropProps)}
+      {...attachment.dropProps}
     >
       <header className={styles.header}>
         <button
@@ -247,7 +254,6 @@ export default function ChatBox({ conversationId, minimized }) {
               <AttachmentPreview
                 file={attachment.file}
                 onRemove={attachment.clear}
-                disabled={sending}
               />
             </div>
           )}
@@ -255,7 +261,6 @@ export default function ChatBox({ conversationId, minimized }) {
           <form className={styles.form} onSubmit={handleSubmit}>
             <AttachmentButton
               onPick={attachment.pick}
-              disabled={sending}
               size={40}
             />
             <input
@@ -275,7 +280,7 @@ export default function ChatBox({ conversationId, minimized }) {
             <button
               type="submit"
               className={styles.send}
-              disabled={sending || (!text.trim() && !attachment.file)}
+              disabled={!text.trim() && !attachment.file}
               aria-label="Send message"
             >
               <MdSend size={20} aria-hidden="true" />

@@ -55,7 +55,7 @@ export default function MessagesPage() {
   const conversation = routeConversationId
     ? routeConversation
     : (conversations.find((item) => item.id === activeId) ?? null);
-  const { messages, status: messagesStatus, send } = useMessages(conversation);
+  const { messages, status: messagesStatus, send, retry, discard } = useMessages(conversation);
 
   const { cars } = useCars();
   const {
@@ -66,7 +66,6 @@ export default function MessagesPage() {
   } = useFavorites();
   const [filter, setFilter] = useState(INBOX_FILTER.ALL);
   const [search, setSearch] = useState("");
-  const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
 
   const isLoading =
@@ -86,17 +85,16 @@ export default function MessagesPage() {
   const goBack = () => navigate(ROUTES.INBOX);
   const handleRetry = () => window.location.reload();
 
-  const handleSend = async (text, file) => {
-    setSending(true);
+  // Sending shows the message straight away; only a message that can't be sent at all
+  // (e.g. a file that's too big) is refused here, and the composer keeps it.
+  const handleSend = (text, file) => {
     setSendError("");
     try {
-      await send(text, file);
+      send(text, file);
       return true;
     } catch (error) {
       setSendError(error.message);
       return false;
-    } finally {
-      setSending(false);
     }
   };
 
@@ -186,7 +184,8 @@ export default function MessagesPage() {
               onFavorite={handleFavorite}
               onBack={goBack}
               onSend={handleSend}
-              sending={sending}
+              onRetry={retry}
+              onDiscard={discard}
               listingPath={buildPath.listing(conversation.carId)}
             />
           )}

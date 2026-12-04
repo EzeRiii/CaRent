@@ -21,6 +21,7 @@ Before publishing either file:
 | Chat files | Storage: `chat-attachments/{conversationId}/{uid}/{file}` readable only by the two people in that chat. Firestore: messages may carry `attachment` `{ path, name, type, size }` and an empty `text` when there is a file |
 | "Is typing" | Firestore: a chat participant may update `typing` on the conversation |
 | Bookings | Firestore: `bookings/{id}`, readable by both people in it; the renter creates it as `pending`; the status then moves only `pending → accepted / declined` (owner), `pending → cancelled` (renter), `accepted → cancelled` or `accepted → completed` (either; "completed" means the car is back and lets the renter rate it) |
+| Account verification | Firestore: `verifications/{uid}`, readable and writable only by that member, who may only set a document to `pending`. Storage: `verifications/{uid}/{file}` (photo or PDF, under 5 MB), readable only by that member |
 | Ratings | Firestore: signed-in users may change only `avg_rating` and `rating_count` on a car (the rating transaction does this) |
 
 ## Rules Playground checks
@@ -31,9 +32,25 @@ Before publishing either file:
 - The renter accepts their own request: denied. The owner does: allowed.
 - Either person moves an accepted booking to `completed`: allowed. Moving a `pending` booking straight to `completed`: denied.
 - Anyone edits a booking's `total`: denied.
+- A member writes `verifications/{their uid}` with `government_id.status: 'verified'`: denied. With `'pending'` and a path under `verifications/{their uid}/`: allowed. Another member reads it: denied.
+
+## Reviewing verification documents
+
+There is no admin screen yet. To review a member:
+
+1. Storage: open `verifications/{uid}/` and look at the files.
+2. Firestore: open `verifications/{uid}`. In the `government_id` or `drivers_license` map:
+   - to approve, set `status` to `verified` and add `reviewed_at` (timestamp);
+   - to turn it down, set `status` to `rejected` and add `note` (string), which the member sees,
+     for example "The photo is blurry. Please upload a clearer one."
+
+The member's Settings page updates straight away. A member can replace a document that is in
+review or rejected, which puts it back to `pending`; a verified one can't be replaced.
 
 ## Known limits
 
+- Verification isn't required to book yet, and other people can't see whether you're verified:
+  that needs a field only an admin or a Cloud Function can write.
 - The rule that a renter must have a finished trip before rating is only checked in the app. A trip counts as finished when its return date has passed or either person marked it returned.
 - Download links for old chat files (sent before files moved under the conversation) are still
   public to anyone who has the link.

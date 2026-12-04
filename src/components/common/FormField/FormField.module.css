@@ -44,6 +44,13 @@ select.control {
   border-color: var(--color-muted);
 }
 
+/* Shown but not editable here (e.g. the login email) */
+.control:read-only:not(select) {
+  border-color: var(--color-border);
+  background: var(--color-hover);
+  color: var(--color-muted);
+}
+
 .control:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;

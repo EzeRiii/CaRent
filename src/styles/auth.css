@@ -9,8 +9,9 @@
 /* card + hero */
 .auth-card{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-pop);animation:auth-in .7s var(--ease-out) both}
 .auth-hero{position:relative;min-height:560px;background:#3a2f27}
-.auth-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:auth-zoom 18s ease-out both}
+.auth-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:auth-zoom 18s ease-out both;transition:opacity .4s ease-out}
 .auth-hero{overflow:hidden}
+.auth-hero.photo-loading{background:linear-gradient(90deg,#3a2f27 25%,#4d4036 50%,#3a2f27 75%);background-size:200% 100%}
 .auth-hero__shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(35,30,26,.92),rgba(35,30,26,0) 60%)}
 .auth-hero__top{position:absolute;top:40px;left:40px}
 .auth-hero__bottom{position:absolute;left:48px;right:48px;bottom:48px;color:#fff}

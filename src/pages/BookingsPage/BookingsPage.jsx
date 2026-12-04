@@ -6,6 +6,8 @@ import ErrorState from "../../components/common/ErrorState/ErrorState";
 import Spinner from "../../components/common/Spinner/Spinner";
 import { useAuth } from "../../hooks/useAuth";
 import { useBookings } from "../../hooks/useBookings";
+import { useRemovedCarIds } from "../../hooks/useRemovedCarIds";
+import { pluralize } from "../../utils/formatters";
 import { ROUTES } from "../../constants/routePaths";
 import { LOAD_STATUS } from "../../constants/loadStatus";
 import styles from "./BookingsPage.module.css";
@@ -19,9 +21,18 @@ export default function BookingsPage() {
   const [picked, setPicked] = useState(null);
   const tab = picked ?? (pendingRequests > 0 ? TAB.REQUESTS : TAB.TRIPS);
 
-  const trips = bookings.filter((b) => b.renter_id === user.uid);
-  const requests = bookings.filter((b) => b.owner_id === user.uid);
-  const shown = tab === TAB.TRIPS ? trips : requests;
+  // Bookings for listings that have since been deleted are tucked away (they can be shown)
+  const removedCars = useRemovedCarIds(bookings.map((b) => b.car_id));
+  const [showRemoved, setShowRemoved] = useState(false);
+  const isRemoved = (b) => removedCars.has(b.car_id);
+
+  const allTrips = bookings.filter((b) => b.renter_id === user.uid);
+  const allRequests = bookings.filter((b) => b.owner_id === user.uid);
+  const trips = allTrips.filter((b) => !isRemoved(b));
+  const requests = allRequests.filter((b) => !isRemoved(b));
+  const all = tab === TAB.TRIPS ? allTrips : allRequests;
+  const hiddenCount = all.length - (tab === TAB.TRIPS ? trips : requests).length;
+  const shown = showRemoved ? all : tab === TAB.TRIPS ? trips : requests;
 
   let body;
   if (status === LOAD_STATUS.LOADING) {
@@ -57,7 +68,7 @@ export default function BookingsPage() {
       <ul className={styles.list}>
         {shown.map((booking) => (
           <li key={booking.id}>
-            <BookingCard booking={booking} asOwner={tab === TAB.REQUESTS} />
+            <BookingCard booking={booking} asOwner={tab === TAB.REQUESTS} removed={isRemoved(booking)} />
           </li>
         ))}
       </ul>
@@ -99,7 +110,16 @@ export default function BookingsPage() {
           </button>
         </div>
 
-        {body}
+        <div className={styles.panel}>
+          {body}
+          {status === LOAD_STATUS.READY && hiddenCount > 0 && (
+            <button type="button" className={styles.showRemoved} onClick={() => setShowRemoved((on) => !on)}>
+              {showRemoved
+                ? `Hide ${pluralize(hiddenCount, "booking")} for removed listings`
+                : `Show ${pluralize(hiddenCount, "booking")} for removed listings`}
+            </button>
+          )}
+        </div>
       </div>
     </main>
   );

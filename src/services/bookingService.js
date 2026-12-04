@@ -13,6 +13,7 @@ import { BOOKING_STATUS } from "../constants/bookingStatus";
 import { buildConversationId, openConversation, sendMessage } from "./messageService";
 import {
   bookingTotal,
+  bookingsToCloseForRemovedCar,
   canChangeStatus,
   countDays,
   formatDateRange,
@@ -147,7 +148,8 @@ const MESSAGE = {
   [BOOKING_STATUS.COMPLETED]: (b) => `Trip marked as returned: ${summary(b)}. You can now rate the car.`,
 };
 
-export async function setBookingStatus(booking, uid, next) {
+// note: an extra sentence for the chat message (e.g. why it was cancelled)
+export async function setBookingStatus(booking, uid, next, note = "") {
   if (!canChangeStatus(booking, uid, next)) throw new Error("That change isn't allowed.");
   try {
     await updateDoc(doc(db, BOOKINGS, booking.id), {
@@ -158,5 +160,13 @@ export async function setBookingStatus(booking, uid, next) {
     console.error(error);
     throw new Error(friendlyMessage(UPDATE_ERROR, error), { cause: error });
   }
-  await tellInChat(booking, uid, MESSAGE[next](booking));
+  await tellInChat(booking, uid, [MESSAGE[next](booking), note].filter(Boolean).join(" "));
+}
+
+// Before a listing is deleted: decline its waiting requests and cancel its upcoming trips,
+// telling each renter in the chat. Stops at the first failure (the listing then stays).
+export async function closeBookingsForRemovedCar(bookings, carId, uid) {
+  for (const { booking, next } of bookingsToCloseForRemovedCar(bookings, carId)) {
+    await setBookingStatus(booking, uid, next, "The owner removed this listing.");
+  }
 }

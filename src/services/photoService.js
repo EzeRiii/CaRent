@@ -1,10 +1,10 @@
-import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { auth, storage } from "../config/firebase";
+import { auth, loadStorage } from "../config/firebase";
 import { friendlyMessage } from "../utils/errors";
 
 const PHOTO_FOLDER = "car-photos";
 const PROFILE_PHOTO_FOLDER = "profile-photos";
 const ATTACHMENT_FOLDER = "chat-attachments";
+const VERIFICATION_FOLDER = "verifications";
 const UPLOAD_ERROR = "Photo upload failed. Check your connection and try again.";
 const LOGIN_ERROR = "Please log in to upload a file.";
 const ATTACHMENT_ERROR = "File upload failed. Check your connection and try again.";
@@ -23,9 +23,10 @@ async function uploadPhoto(folder, file, failMessage = UPLOAD_ERROR) {
   if (!uid) throw new Error(LOGIN_ERROR);
 
   const extension = EXTENSIONS[file.type] ?? "jpg";
-  const photoRef = ref(storage, `${folder}/${uid}/${crypto.randomUUID()}.${extension}`);
 
   try {
+    const { storage, ref, uploadBytes, getDownloadURL } = await loadStorage();
+    const photoRef = ref(storage, `${folder}/${uid}/${crypto.randomUUID()}.${extension}`);
     await uploadBytes(photoRef, file, { contentType: file.type });
     return await getDownloadURL(photoRef);
   } catch (error) {
@@ -53,6 +54,26 @@ export async function uploadChatAttachment(file, conversationId) {
   const path = `${ATTACHMENT_FOLDER}/${conversationId}/${uid}/${crypto.randomUUID()}.${extension}`;
 
   try {
+    const { storage, ref, uploadBytes } = await loadStorage();
+    await uploadBytes(ref(storage, path), file, { contentType: file.type });
+    return path;
+  } catch (error) {
+    console.error(error);
+    throw new Error(friendlyMessage(ATTACHMENT_ERROR, error), { cause: error });
+  }
+}
+
+// An ID or license for account verification. Private: only the member (and admins in the
+// console) can open it. Returns the storage path.
+export async function uploadVerificationFile(file, key) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error(LOGIN_ERROR);
+
+  const extension = EXTENSIONS[file.type] ?? "bin";
+  const path = `${VERIFICATION_FOLDER}/${uid}/${key}-${crypto.randomUUID()}.${extension}`;
+
+  try {
+    const { storage, ref, uploadBytes } = await loadStorage();
     await uploadBytes(ref(storage, path), file, { contentType: file.type });
     return path;
   } catch (error) {
@@ -62,7 +83,8 @@ export async function uploadChatAttachment(file, conversationId) {
 }
 
 // A link to a chat file. Only works for the two people in that chat.
-export function getChatAttachmentUrl(path) {
+export async function getChatAttachmentUrl(path) {
+  const { storage, ref, getDownloadURL } = await loadStorage();
   return getDownloadURL(ref(storage, path));
 }
 
@@ -71,6 +93,7 @@ export function getChatAttachmentUrl(path) {
 export async function deletePhotoByUrl(url) {
   if (!url) return;
   try {
+    const { storage, ref, deleteObject } = await loadStorage();
     await deleteObject(ref(storage, url));
   } catch {
     // not a Firebase Storage link, or already deleted

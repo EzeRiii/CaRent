@@ -5,6 +5,7 @@ import {
   PICKUP_AREAS,
   TRANSMISSION_OPTIONS,
 } from "../constants/carFilters";
+import { MAX_VERIFICATION_MB, VERIFICATION_TYPES } from "../constants/verification";
 
 //this is for validating the form inputs for the register and login forms
 
@@ -240,6 +241,16 @@ export function validateProfilePhoto(file) {
   if (file.size > MAX_PHOTO_MB * 1024 * 1024) return `Photo must be ${MAX_PHOTO_MB} MB or smaller.`;
   return "";
 }
+// ---- Account verification documents ----
+export function validateVerificationFile(file) {
+  if (!file) return "Choose a file to upload.";
+  if (!VERIFICATION_TYPES.includes(file.type)) return "Use a JPG, PNG or WebP photo, or a PDF.";
+  if (file.size > MAX_VERIFICATION_MB * 1024 * 1024) {
+    return `The file must be ${MAX_VERIFICATION_MB} MB or smaller.`;
+  }
+  return "";
+}
+
 // ---- Ratings ----
 export const MAX_STARS = 5;
 export const MAX_RATING_COMMENT = 200;

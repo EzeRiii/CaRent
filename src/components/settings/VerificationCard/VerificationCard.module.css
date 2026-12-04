@@ -1,0 +1,128 @@
+.intro,
+.footnote {
+  margin: 0;
+  font: var(--font-small);
+  color: var(--color-muted);
+}
+
+.verifiedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-body);
+  font-weight: 600;
+}
+
+.verifiedNote svg {
+  color: var(--color-text);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.rowText {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.docName {
+  margin: 0;
+  font: var(--font-body-strong);
+  color: var(--color-body);
+}
+
+.detail,
+.warn,
+.fileName {
+  margin: var(--space-1) 0 0;
+  font: var(--font-small);
+}
+
+.detail,
+.fileName {
+  color: var(--color-muted);
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+}
+
+.warn {
+  color: var(--color-link);
+}
+
+.rowSide {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-hover);
+  color: var(--color-muted);
+  font: var(--font-caption);
+  white-space: nowrap;
+}
+
+.pending {
+  background: var(--color-primary);
+  color: var(--color-body);
+}
+
+.pill.verified {
+  background: var(--color-rented);
+  color: var(--color-surface);
+}
+
+.rejected {
+  background: var(--color-tint);
+  color: var(--color-link);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  font: var(--font-small);
+  color: var(--color-error);
+}
+
+/* Hidden; the Upload button opens it */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .rowSide {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

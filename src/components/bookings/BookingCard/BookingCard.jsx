@@ -9,8 +9,8 @@ import { formatDateRange } from "../../../utils/bookings";
 import styles from "./BookingCard.module.css";
 
 // One booking on the Bookings page. asOwner: the viewer is the car's owner,
-// so the other person is the renter.
-export default function BookingCard({ booking, asOwner }) {
+// so the other person is the renter. removed: the listing has since been deleted.
+export default function BookingCard({ booking, asOwner, removed = false }) {
   const other = formatHostName(asOwner ? booking.renterName : booking.ownerName);
 
   return (
@@ -22,11 +22,16 @@ export default function BookingCard({ booking, asOwner }) {
       <div className={styles.info}>
         <div className={styles.headline}>
           <h3 className={styles.title}>
-            <Link to={buildPath.listing(booking.car_id)} className={styles.titleLink}>
-              {booking.carModel}
-            </Link>
+            {removed ? (
+              booking.carModel
+            ) : (
+              <Link to={buildPath.listing(booking.car_id)} className={styles.titleLink}>
+                {booking.carModel}
+              </Link>
+            )}
           </h3>
           <BookingStatusBadge booking={booking} />
+          {removed && <span className={styles.removed}>Listing removed</span>}
         </div>
 
         <p className={styles.who}>

@@ -183,6 +183,12 @@
   background: var(--color-accent-soft);
 }
 
+/* A photo with no text shows on its own, without the bubble around it */
+.bubble.photoOnly {
+  padding: 0;
+  background: transparent;
+}
+
 .note {
   margin: auto;
   color: var(--color-muted);

@@ -3,6 +3,7 @@ import {
   addDays,
   bookingForChat,
   bookingTotal,
+  bookingsToCloseForRemovedCar,
   canChangeStatus,
   completedTripsFor,
   countDays,
@@ -151,5 +152,34 @@ describe("canChangeStatus", () => {
     expect(canChangeStatus(bk("completed"), "o", "cancelled")).toBe(false);
     expect(canChangeStatus(bk("accepted"), "o", "accepted")).toBe(false);
     expect(canChangeStatus(bk("pending"), "z", "accepted")).toBe(false);
+  });
+});
+
+describe("bookingsToCloseForRemovedCar", () => {
+  const now = new Date(2026, 11, 10); // Dec 10, 2026
+  const b = (id, status, start, end, car = "car1") => ({ id, car_id: car, status, start_date: start, end_date: end });
+  const bookings = [
+    b("waiting", "pending", "2026-12-20", "2026-12-22"),
+    b("upcoming", "accepted", "2026-12-15", "2026-12-18"),
+    b("underway", "accepted", "2026-12-09", "2026-12-12"),
+    b("finished", "accepted", "2026-12-01", "2026-12-05"),
+    b("closed", "cancelled", "2026-12-20", "2026-12-22"),
+    b("otherCar", "pending", "2026-12-20", "2026-12-22", "car2"),
+  ];
+
+  it("declines waiting requests and cancels trips that haven't started", () => {
+    const result = bookingsToCloseForRemovedCar(bookings, "car1", now);
+    expect(result.map(({ booking, next }) => [booking.id, next])).toEqual([
+      ["waiting", "declined"],
+      ["upcoming", "cancelled"],
+    ]);
+  });
+
+  it("leaves trips under way, finished or closed, and other cars, alone", () => {
+    const ids = bookingsToCloseForRemovedCar(bookings, "car1", now).map(({ booking }) => booking.id);
+    expect(ids).not.toContain("underway");
+    expect(ids).not.toContain("finished");
+    expect(ids).not.toContain("closed");
+    expect(ids).not.toContain("otherCar");
   });
 });

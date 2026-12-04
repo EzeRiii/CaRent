@@ -36,6 +36,12 @@ function readFilters(params) {
   };
 }
 
+// ?page=3 -> 3. Missing or nonsense -> 1 (the page then clamps it to the real range).
+function readPage(params) {
+  const page = Number.parseInt(params.get(FILTER_PARAM.PAGE) ?? "", 10);
+  return Number.isFinite(page) && page > 1 ? page : 1;
+}
+
 function writeParam(params, key, value) {
   const isEmpty =
     value === ANY || value == null || value === false || (Array.isArray(value) && value.length === 0);
@@ -55,6 +61,7 @@ export function useCarFilters() {
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
+          next.delete(FILTER_PARAM.PAGE); // new search, filters or sort start again at page 1
           Object.entries(changes).forEach(([key, value]) => writeParam(next, key, value));
           return next;
         },
@@ -84,6 +91,13 @@ export function useCarFilters() {
     [update]
   );
 
+  // Page 1 has no ?page in the URL. Each page change is a history entry, so Back goes to
+  // the previous page of results.
+  const setPage = useCallback(
+    (page) => update({ [FILTER_PARAM.PAGE]: page > 1 ? page : ANY }),
+    [update]
+  );
+
   // Resets filters only. Search text, pickup area and sort stay.
   const clearFilters = useCallback(
     () =>
@@ -102,9 +116,18 @@ export function useCarFilters() {
     filters.transmission !== ANY ||
     filters.availableOnly;
 
+  // Everything but the page: changes only when the results themselves change
+  const filterKey = useMemo(() => {
+    const copy = new URLSearchParams(params);
+    copy.delete(FILTER_PARAM.PAGE);
+    return copy.toString();
+  }, [params]);
+
   return {
     filters,
-    filterKey: params.toString(),
+    filterKey,
+    page: readPage(params),
+    setPage,
     hasActiveFilters,
     setQuery,
     setArea,
