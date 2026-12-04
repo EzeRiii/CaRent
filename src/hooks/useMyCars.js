@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
+import { useBookings } from "./useBookings";
+import { closeBookingsForRemovedCar } from "../services/bookingService";
 import { deleteCar, getCarsByOwner, setCarStatus } from "../services/carService";
 import { CAR_STATUS } from "../constants/carStatus";
 import { LOAD_STATUS } from "../constants/loadStatus";
@@ -10,6 +12,7 @@ import { LOAD_STATUS } from "../constants/loadStatus";
 export function useMyCars() {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
+  const { bookings } = useBookings();
 
   const [attempt, setAttempt] = useState(0);
   const key = `${uid}:${attempt}`;
@@ -77,15 +80,19 @@ export function useMyCars() {
     (car) => changeStatus(car, CAR_STATUS.AVAILABLE),
     [changeStatus]
   );
-  // Also deletes the car's photo file from Storage
+  // Declines the car's waiting requests and cancels its upcoming trips first (the renters
+  // are told in the chat), then deletes the listing and its photo.
   const remove = useCallback(
     (car) =>
       runOnCar(
         car.id,
-        () => deleteCar(car.id, car.photo_url),
+        async () => {
+          await closeBookingsForRemovedCar(bookings, car.id, uid);
+          await deleteCar(car.id, car.photo_url);
+        },
         (cars) => cars.filter((c) => c.id !== car.id)
       ),
-    [runOnCar]
+    [runOnCar, bookings, uid]
   );
 
   const settled = result.key === key;

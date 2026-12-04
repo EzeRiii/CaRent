@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useImageLoaded } from "../../../hooks/useImageLoaded";
 import { Link } from "react-router-dom";
 import {
   MdAirlineSeatReclineNormal,
@@ -49,6 +50,7 @@ export default function CarCard({ car, detailPath, isFavorite, onFavorite, onMes
   const typeLabel = labelFor(CAR_TYPE_OPTIONS, car.car_type);
   const eyebrow = [typeLabel, car.tag].filter(Boolean).join(" · ");
   const showImage = car.photo_url && !imageFailed;
+  const { loaded, imageProps } = useImageLoaded(car.photo_url);
 
   const specs = [
     { Icon: MdSettings, text: labelFor(TRANSMISSION_OPTIONS, car.transmission) },
@@ -58,10 +60,11 @@ export default function CarCard({ car, detailPath, isFavorite, onFavorite, onMes
 
   return (
     <article className={`${styles.card} ${isRented ? styles.rented : ""}`}>
-      <div className={styles.media}>
+      <div className={`${styles.media} ${showImage && !loaded ? "photo-loading" : ""}`}>
         {showImage ? (
           <img
-            className={styles.image}
+            {...imageProps}
+            className={`${styles.image} photo-fade ${loaded ? "is-loaded" : ""}`}
             src={car.photo_url}
             alt={car.model}
             loading="lazy"

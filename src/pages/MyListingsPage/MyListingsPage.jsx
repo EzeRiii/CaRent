@@ -6,6 +6,8 @@ import ConfirmDialog from "../../components/common/ConfirmDialog/ConfirmDialog";
 import Spinner from "../../components/common/Spinner/Spinner";
 import Toast from "../../components/common/Toast/Toast";
 import { useMyCars } from "../../hooks/useMyCars";
+import { useBookings } from "../../hooks/useBookings";
+import { bookingsToCloseForRemovedCar } from "../../utils/bookings";
 import { pluralize } from "../../utils/formatters";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { LOAD_STATUS } from "../../constants/loadStatus";
@@ -31,7 +33,9 @@ export default function MyListingsPage() {
   const [dialog, setDialog] = useState(null);
   const closeDialog = useCallback(() => setDialog(null), []);
 
+  const { bookings } = useBookings();
   const target = dialog?.car ?? null;
+  const toClose = target ? bookingsToCloseForRemovedCar(bookings, target.id).length : 0;
   const targetBusy = Boolean(target) && busyId === target.id;
 
   const handleRented = async (availableFrom) => {
@@ -110,7 +114,14 @@ export default function MyListingsPage() {
       <ConfirmDialog
         open={dialog?.type === DIALOG.DELETE}
         title="Delete this listing?"
-        message={target ? `"${target.model}" will be removed for good. This can't be undone.` : ""}
+        message={
+          target
+            ? `"${target.model}" will be removed for good. This can't be undone.` +
+              (toClose > 0
+                ? ` Its ${pluralize(toClose, "open booking")} will be declined or cancelled, and the renters told in the chat.`
+                : "")
+            : ""
+        }
         confirmLabel="Delete listing"
         busy={targetBusy}
         onConfirm={handleDelete}

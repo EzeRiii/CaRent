@@ -86,3 +86,14 @@
     font: var(--font-body);
   }
 }
+
+/* Not on the server yet: a little lighter until it is */
+.pending .text {
+  opacity: 0.8;
+}
+
+.bubble.photoOnly {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

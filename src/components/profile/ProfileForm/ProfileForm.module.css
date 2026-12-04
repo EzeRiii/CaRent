@@ -1,0 +1,115 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+/* Photo: avatar, what it's for, and the buttons on the right */
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-body);
+  font: var(--font-title);
+  font-size: 24px;
+}
+
+.photoText {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.photoTitle {
+  margin: 0;
+  font: var(--font-body-strong);
+  color: var(--color-body);
+}
+
+.photoHint,
+.photoError {
+  margin: var(--space-1) 0 0;
+  font: var(--font-small);
+}
+
+.photoHint {
+  color: var(--color-muted);
+}
+
+.photoError {
+  color: var(--color-error);
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Hidden; the Upload button opens it */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--font-body-strong);
+  color: var(--color-body);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: var(--font-small);
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 639px) {
+  .photoActions,
+  .actions {
+    width: 100%;
+  }
+
+  .photoActions > *,
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

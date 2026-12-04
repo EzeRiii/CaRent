@@ -79,6 +79,7 @@ export const FILTER_PARAM = {
   SORT: "sort",
   AREA: "area",
   QUERY: "q",
+  PAGE: "page",
 };
 
 // "No choice" for single-choice groups (price, transmission, area)

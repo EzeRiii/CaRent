@@ -125,3 +125,17 @@ export function canChangeStatus(booking, uid, next) {
   }
   return false;
 }
+
+// What to do with a car's bookings when its owner deletes the listing:
+// requests still waiting are declined, accepted trips that haven't started are cancelled.
+// Trips under way or finished are left as they are. Returns [{ booking, next }].
+export function bookingsToCloseForRemovedCar(bookings, carId, now = new Date()) {
+  return bookings
+    .filter((b) => b.car_id === carId)
+    .map((b) => {
+      if (b.status === BOOKING_STATUS.PENDING) return { booking: b, next: BOOKING_STATUS.DECLINED };
+      if (tripPhase(b, now) === "upcoming") return { booking: b, next: BOOKING_STATUS.CANCELLED };
+      return null;
+    })
+    .filter(Boolean);
+}

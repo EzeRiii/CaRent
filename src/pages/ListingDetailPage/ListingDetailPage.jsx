@@ -151,7 +151,7 @@ export default function ListingDetailPage() {
 
         <div className={styles.layout}>
           <div className={styles.photo}>
-            <CarPhoto src={car.photo_url} alt={car.model} />
+            <CarPhoto src={car.photo_url} alt={car.model} priority />
             <span className={styles.photoBadge}>
               <StatusBadge status={car.status} />
             </span>

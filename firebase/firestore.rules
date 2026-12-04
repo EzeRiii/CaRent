@@ -31,6 +31,28 @@ service cloud.firestore {
       }
     }
 
+    // ---- Account verification (private) ----
+    // Members upload documents and can only ever mark them "pending". An admin reviews them in
+    // the Firebase console (which ignores these rules) and sets "verified" or "rejected".
+    match /verifications/{uid} {
+      function entryOk(key) {
+        return !(key in request.resource.data)
+          || (resource != null && key in resource.data
+              && request.resource.data[key] == resource.data[key])
+          || (request.resource.data[key].status == 'pending'
+              && request.resource.data[key].path is string
+              && request.resource.data[key].path.matches('verifications/' + uid + '/.+')
+              && request.resource.data[key].keys().hasOnly(['status', 'path', 'file_name', 'submitted_at']));
+      }
+
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['government_id', 'drivers_license', 'updated_at'])
+        && entryOk('government_id')
+        && entryOk('drivers_license');
+      allow delete: if false;
+    }
+
     // ---- Listings and their ratings ----
     match /cars/{carId} {
       allow read: if true;

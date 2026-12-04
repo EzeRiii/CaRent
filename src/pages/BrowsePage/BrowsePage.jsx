@@ -4,7 +4,7 @@ import SearchBar from "../../components/cars/SearchBar/SearchBar";
 import FilterBar from "../../components/cars/FilterBar/FilterBar";
 import ResultsHeader from "../../components/cars/ResultsHeader/ResultsHeader";
 import CarGrid from "../../components/cars/CarGrid/CarGrid";
-import Button from "../../components/common/Button/Button";
+import Pagination from "../../components/common/Pagination/Pagination";
 import Toast from "../../components/common/Toast/Toast";
 import { useAuth } from "../../hooks/useAuth";
 import { useCars } from "../../hooks/useCars";
@@ -12,6 +12,7 @@ import { useCarFilters } from "../../hooks/useCarFilters";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useScrollProgress } from "../../hooks/useScrollProgress";
 import { filterCars, sortCars } from "../../utils/filterCars";
+import { paginate } from "../../utils/pagination";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { AUTH_REASON, AUTH_REASON_TEXT } from "../../constants/authReasons";
 import { LOAD_STATUS } from "../../constants/loadStatus";
@@ -38,7 +39,8 @@ export default function BrowsePage() {
   const { cars, status, retry, attempt } = useCars();
   const {
     filters,
-    filterKey,
+    page: requestedPage,
+    setPage,
     hasActiveFilters,
     setQuery,
     setArea,
@@ -103,12 +105,21 @@ export default function BrowsePage() {
     [cars, filters],
   );
 
-  // Load more: 12 at a time, starting over whenever search, filters or sort change
-  const [shown, setShown] = useState({ key: filterKey, count: PAGE_SIZE });
-  const visibleCount = shown.key === filterKey ? shown.count : PAGE_SIZE;
-  const visibleCars = results.slice(0, visibleCount);
-  const loadMore = () =>
-    setShown({ key: filterKey, count: visibleCount + PAGE_SIZE });
+  // 12 cars a page. The page is in the URL (?page=2), and goes back to 1 whenever search,
+  // filters or sort change.
+  const { items: visibleCars, page, pageCount, from, to } = paginate(results, requestedPage, PAGE_SIZE);
+
+  // Show the new page from its top: scroll up to the results heading (below the sticky
+  // navbar) and move focus there, so keyboard and screen reader users start at the top too.
+  const goToPage = (next) => {
+    setPage(next);
+    const heading = headingRef.current;
+    if (!heading) return;
+    const navbar = document.querySelector(".navbar")?.offsetHeight ?? 0;
+    const top = heading.getBoundingClientRect().top + window.scrollY - navbar - 16;
+    window.scrollTo({ top: Math.max(0, top) });
+    heading.focus({ preventScroll: true });
+  };
 
   // "Still loading…" after 10 seconds
   const [slowAttempt, setSlowAttempt] = useState(null);
@@ -190,16 +201,12 @@ export default function BrowsePage() {
             createListingPath={ROUTES.CREATE_LISTING}
           />
 
-          {isReady && results.length > PAGE_SIZE && (
+          {isReady && pageCount > 1 && (
             <div className={styles.more}>
+              <Pagination page={page} pageCount={pageCount} onChange={goToPage} label="Car results" />
               <p className={styles.moreText}>
-                Showing {visibleCars.length} of {results.length}
+                Showing {from}–{to} of {results.length} cars
               </p>
-              {visibleCars.length < results.length && (
-                <Button variant="secondary" onClick={loadMore}>
-                  Load more
-                </Button>
-              )}
             </div>
           )}
         </section>

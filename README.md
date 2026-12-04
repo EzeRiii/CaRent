@@ -88,6 +88,20 @@ VITE_FIREBASE_APP_ID=
 | `npm test` | Run the unit tests (Vitest). CI runs lint, tests and build on every pull request |
 
 
+## Deploying
+
+`firebase.json` sets up Firebase Hosting for the built `dist/` folder:
+
+- Every app path (`/browse`, `/settings`, ...) serves `index.html`.
+- `index.html` and app paths are sent with `no-cache`, so a new deploy shows up on the next visit.
+- Files in `/assets/` have a content hash in their names, so browsers keep them for a year.
+  React, Firebase and the icons are in their own files, which only change when those libraries are updated.
+
+```bash
+npm run build
+firebase deploy --only hosting   # needs the Firebase CLI and `firebase use <project-id>` once
+```
+
 ## Project Structure
 
 ```

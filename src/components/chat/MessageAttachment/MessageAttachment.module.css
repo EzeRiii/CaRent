@@ -1,22 +1,76 @@
+/* Photos keep one size from the start (no jump when they load) and are cropped to fit.
+   Tap to open the full photo. */
 .image {
+  position: relative;
   display: block;
+  /* A fixed width, not a percentage: the bubble sizes itself from its content, so a
+     percentage here made it as wide as the photo's full-size width. */
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 10px;
+  background: var(--color-placeholder);
   line-height: 0;
 }
 
 .image img {
   display: block;
-  max-width: 100%;
-  max-height: 220px;
-  background: var(--color-placeholder);
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-slow) ease-out;
 }
 
+.image img.loaded {
+  opacity: 1;
+}
+
+/* Shimmer until the photo is here */
 .loading {
-  width: 160px;
-  height: 100px;
-  background: var(--color-placeholder);
+  background: linear-gradient(
+    90deg,
+    var(--color-placeholder) 25%,
+    var(--color-bg) 50%,
+    var(--color-placeholder) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1200ms linear infinite;
+}
+
+/* Still uploading: dimmed, with a spinner on top */
+.sending img {
+  opacity: 0.55;
+}
+
+.sending.file {
+  opacity: 0.75;
+}
+
+.spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  border-top-color: var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  animation: spin 800ms linear infinite;
+}
+
+.fileSpinner {
+  position: static;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0 0 0 auto;
+  border-color: var(--color-border);
+  border-top-color: var(--color-text);
+  box-shadow: none;
 }
 
 .file {
@@ -31,7 +85,7 @@
   text-decoration: none;
 }
 
-.file:hover {
+a.file:hover {
   background: var(--color-hover);
 }
 
@@ -57,4 +111,33 @@
 .meta {
   color: var(--color-muted);
   font: var(--font-small);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+
+  .image img {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 2400ms;
+  }
 }

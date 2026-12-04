@@ -1,7 +1,11 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,6 +18,23 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+// initializeAuth instead of getAuth: getAuth also bundles the Google/Facebook pop-up sign-in
+// code, which this app doesn't use. Same storage order as getAuth, so existing logins stay.
+export const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
 export const db = getFirestore(app);
-export const storage = getStorage(app);
+
+// Storage is only needed to upload or open a file, so it loads the first time that happens
+// instead of with every page.
+let storageModule;
+export function loadStorage() {
+  storageModule ??= import("firebase/storage").then(
+    (mod) => ({ ...mod, storage: mod.getStorage(app) }),
+    (error) => {
+      storageModule = undefined; // let the next try load it again (e.g. after a dropped connection)
+      throw error;
+    },
+  );
+  return storageModule;
+}

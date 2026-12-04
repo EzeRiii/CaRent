@@ -36,7 +36,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 60%;
-  transition: transform var(--motion-slow) ease-out;
+  transition: transform var(--motion-slow) ease-out, opacity var(--motion-slow) ease-out;
 }
 
 .card:hover .image {

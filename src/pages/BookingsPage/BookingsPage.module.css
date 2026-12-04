@@ -73,6 +73,36 @@
   font: var(--font-caption);
 }
 
+/* Holds its height when switching tabs, so a shorter list doesn't make the page collapse
+   and jump under the pointer */
+.panel {
+  min-height: min(70vh, 720px);
+}
+
+.showRemoved {
+  display: block;
+  min-height: var(--target-min);
+  margin: var(--space-4) auto 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  font: var(--font-small);
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.showRemoved:hover {
+  color: var(--color-link);
+}
+
+.showRemoved:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .list {
   display: flex;
   flex-direction: column;

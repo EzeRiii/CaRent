@@ -112,8 +112,19 @@ export async function openConversation(car, renter) {
 }
 
 // sender: { uid }   file: optional File (photo, PDF or Word), sent with or without text
-export async function sendMessage(conversation, sender, text, file = null) {
-  const error = validateMessage(text, Boolean(file)) || validateAttachment(file);
+// A new message id, made on this device. Sending with it lets the chat show the message
+// straight away and swap it for the saved one when it arrives (same id, no duplicate).
+export function newMessageId(conversationId) {
+  return doc(collection(doc(db, CONVERSATIONS, conversationId), MESSAGES)).id;
+}
+
+// The problem with a message before it's sent, or "" when it can go
+export function checkMessage(text, file = null) {
+  return validateMessage(text, Boolean(file)) || validateAttachment(file);
+}
+
+export async function sendMessage(conversation, sender, text, file = null, messageId = null) {
+  const error = checkMessage(text, file);
   if (error) throw new Error(error);
 
   const trimmed = text.trim();
@@ -123,7 +134,8 @@ export async function sendMessage(conversation, sender, text, file = null) {
       : conversation.ownerId;
 
   const conversationRef = doc(db, CONVERSATIONS, conversation.id);
-  const messageRef = doc(collection(conversationRef, MESSAGES));
+  const messages = collection(conversationRef, MESSAGES);
+  const messageRef = messageId ? doc(messages, messageId) : doc(messages);
 
   // Upload first so a message never points at a file that isn't there
   const path = file ? await uploadChatAttachment(file, conversation.id) : "";

@@ -29,6 +29,16 @@ service firebase.storage {
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
+    // ID and license photos for account verification: only the member can open them
+    // (admins see them in the Firebase console).
+    match /verifications/{uid}/{file} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf');
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     // Files shared in a chat: only the two people in that chat can open them.
     // The folder is named after the conversation, and this looks up its participants,
     // so the conversation must exist before a file is uploaded (the app guarantees that).

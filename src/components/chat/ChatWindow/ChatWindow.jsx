@@ -48,7 +48,8 @@ export default function ChatWindow({
   onFavorite,
   onBack,
   onSend,
-  sending,
+  onRetry,
+  onDiscard,
   listingPath,
 }) {
   const [draft, setDraft] = useState("");
@@ -71,8 +72,9 @@ export default function ChatWindow({
   }, [messages, typing.otherTyping]);
 
   // "Seen" goes under my latest message once the other person has opened the chat
-  // (only when both people share it: see Settings, Chat privacy)
-  const lastMessage = messages[messages.length - 1];
+  // (only when both people share it: see Settings, Chat privacy). Messages still on their
+  // way don't count.
+  const lastMessage = messages.findLast((message) => !message.pending);
   const seenId =
     lastMessage?.senderId === currentUserId &&
     (conversation.unread?.[otherId] ?? 0) === 0 &&
@@ -82,10 +84,11 @@ export default function ChatWindow({
 
   const canSend = Boolean(draft.trim() || attachment.file);
 
-  // Quick replies are text only, so they never carry the pending file
-  const submit = async (text, file = null) => {
+  // Quick replies are text only, so they never carry the pending file.
+  // Sending is instant: the message shows in the chat with "Sending…" and the composer clears.
+  const submit = (text, file = null) => {
     typing.stop();
-    const sent = await onSend(text, file);
+    const sent = onSend(text, file);
     if (!sent) return;
     if (file || text === draft) {
       setDraft("");
@@ -95,14 +98,14 @@ export default function ChatWindow({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (canSend && !sending) submit(draft, attachment.file);
+    if (canSend) submit(draft, attachment.file);
   };
 
   return (
     <section
       className={styles.window}
       aria-label={`Chat with ${ownerName}`}
-      {...(sending ? {} : attachment.dropProps)}
+      {...attachment.dropProps}
     >
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={onBack} aria-label="Back to inbox">
@@ -156,6 +159,8 @@ export default function ChatWindow({
                 message={message}
                 isMine={message.senderId === currentUserId}
                 seen={message.id === seenId}
+                onRetry={onRetry}
+                onDiscard={onDiscard}
                 senderName={message.senderId === conversation.ownerId ? conversation.ownerName : currentUserName}
               />
             </div>
@@ -171,8 +176,7 @@ export default function ChatWindow({
               key={reply}
               type="button"
               className={styles.quickReply}
-              onClick={() => !sending && submit(reply)}
-              disabled={sending}
+              onClick={() => submit(reply)}
             >
               {reply}
             </button>
@@ -187,11 +191,10 @@ export default function ChatWindow({
           <AttachmentPreview
             file={attachment.file}
             onRemove={attachment.clear}
-            disabled={sending}
           />
         )}
         <form className={styles.form} onSubmit={handleSubmit}>
-          <AttachmentButton onPick={attachment.pick} disabled={sending} />
+          <AttachmentButton onPick={attachment.pick} />
           <label className={styles.visuallyHidden} htmlFor="message-draft">Write a message</label>
           <input
             id="message-draft"
@@ -205,7 +208,7 @@ export default function ChatWindow({
             placeholder={`Write a message to ${ownerName}...`}
             autoComplete="off"
           />
-          <button type="submit" className={styles.send} disabled={!canSend || sending}>
+          <button type="submit" className={styles.send} disabled={!canSend}>
             <span>Send</span>
             <FiSend size={17} aria-hidden="true" />
           </button>
