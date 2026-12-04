@@ -90,7 +90,8 @@ VITE_FIREBASE_APP_ID=
 
 ## Deploying
 
-`firebase.json` sets up Firebase Hosting for the built `dist/` folder:
+`firebase.json` sets up Firebase Hosting for the built `dist/` folder, and `.firebaserc` points
+the Firebase CLI at the CaRent project (`carent-e840a`):
 
 - Every app path (`/browse`, `/settings`, ...) serves `index.html`.
 - `index.html` and app paths are sent with `no-cache`, so a new deploy shows up on the next visit.
@@ -99,7 +100,7 @@ VITE_FIREBASE_APP_ID=
 
 ```bash
 npm run build
-firebase deploy --only hosting   # needs the Firebase CLI and `firebase use <project-id>` once
+firebase deploy --only hosting   # needs the Firebase CLI (npm install -g firebase-tools) and `firebase login`
 ```
 
 ## Project Structure
