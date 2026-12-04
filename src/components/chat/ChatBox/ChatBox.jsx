@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MdClose, MdOpenInFull, MdRemove, MdSend } from "react-icons/md";
 import BookingBanner from "../../bookings/BookingBanner/BookingBanner";
@@ -19,7 +19,15 @@ import { useTyping } from "../../../hooks/useTyping";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { QUICK_REPLY } from "../../../constants/chatDock";
 import { buildPath } from "../../../constants/routePaths";
-import { canShowSeen, getChatCar, getChatPerson, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
+import {
+  canShowSeen,
+  formatChatStamp,
+  getChatCar,
+  getChatPerson,
+  getOtherPerson,
+  needsTimeBreak,
+  normalizeChatPrivacy,
+} from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatPrice } from "../../../utils/formatters";
 import { MAX_MESSAGE_LENGTH } from "../../../utils/validators";
@@ -124,36 +132,41 @@ export default function ChatBox({ conversationId, minimized }) {
       canShowSeen(myPrivacy, otherProfile?.chat_privacy ?? null)
         ? last.id
         : null;
-    body = messages.map((message) => {
+    body = messages.map((message, index) => {
       const mine = message.senderId === user.uid;
+      const timeBreak = needsTimeBreak(messages[index - 1]?.createdAt, message.createdAt);
       return (
-        <div
-          key={message.id}
-          className={`${styles.row} ${mine ? styles.mine : ""}`}
-        >
-          <div
-            className={`${styles.bubble} ${
-              !message.text && message.attachment?.type?.startsWith("image/") ? styles.photoOnly : ""
-            }`}
-            title={
-              message.createdAt
-                ? new Date(message.createdAt).toLocaleString("en-PH", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })
-                : undefined
-            }
-          >
-            {message.attachment && (
-              <MessageAttachment attachment={message.attachment} sending={message.pending === "sending"} />
-            )}
-            {message.text && <p className={styles.text}>{message.text}</p>}
-          </div>
-          {message.pending && (
-            <MessageStatus message={message} onRetry={retry} onDiscard={discard} />
+        <Fragment key={message.id}>
+          {timeBreak && (
+            <time className={styles.timeBreak} dateTime={new Date(message.createdAt).toISOString()}>
+              {formatChatStamp(message.createdAt)}
+            </time>
           )}
-          {message.id === seenId && <span className={styles.seen}>Seen</span>}
-        </div>
+          <div className={`${styles.row} ${mine ? styles.mine : ""}`}>
+            <div
+              className={`${styles.bubble} ${
+                !message.text && message.attachment?.type?.startsWith("image/") ? styles.photoOnly : ""
+              }`}
+              title={
+                message.createdAt
+                  ? new Date(message.createdAt).toLocaleString("en-PH", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
+                  : undefined
+              }
+            >
+              {message.attachment && (
+                <MessageAttachment attachment={message.attachment} sending={message.pending === "sending"} />
+              )}
+              {message.text && <p className={styles.text}>{message.text}</p>}
+            </div>
+            {message.pending && (
+              <MessageStatus message={message} onRetry={retry} onDiscard={discard} />
+            )}
+            {message.id === seenId && <span className={styles.seen}>Seen</span>}
+          </div>
+        </Fragment>
       );
     });
   }
