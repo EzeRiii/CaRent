@@ -47,6 +47,32 @@
   font: var(--font-body-strong);
 }
 
+/* The other person's photo and name open their public profile */
+.personLink {
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+}
+
+.personLink:hover {
+  opacity: 0.85;
+}
+
+.nameLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nameLink:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.personLink:focus-visible,
+.nameLink:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .ownerInfo {
   min-width: 0;
 }

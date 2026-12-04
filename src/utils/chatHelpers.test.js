@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "./chatHelpers";
+import { canShowSeen, getChatCar, getChatPerson, getOtherPerson, normalizeChatPrivacy } from "./chatHelpers";
 
 const conversation = {
   ownerId: "o",
@@ -63,5 +63,22 @@ describe("canShowSeen", () => {
 
   it("stays hidden while the other profile hasn't loaded", () => {
     expect(canShowSeen({ show_seen: true }, null)).toBe(false);
+  });
+});
+
+describe("getChatPerson", () => {
+  it("is the renter for the owner and the owner for the renter", () => {
+    expect(getChatPerson(conversation, "o", undefined)).toEqual({ id: "r", name: "Rey Renter", photoUrl: "" });
+    expect(getChatPerson(conversation, "r", undefined)).toEqual({ id: "o", name: "Olivia Owner", photoUrl: "" });
+  });
+
+  it("uses their current profile name and photo", () => {
+    const profile = { name: "Rey Santos", photo_url: "https://x/rey.jpg" };
+    expect(getChatPerson(conversation, "o", profile)).toEqual({ id: "r", name: "Rey Santos", photoUrl: "https://x/rey.jpg" });
+  });
+
+  it("keeps the saved name when the profile has none", () => {
+    expect(getChatPerson(conversation, "o", { name: "  ", photo_url: "" }).name).toBe("Rey Renter");
+    expect(getChatPerson(conversation, "o", null).name).toBe("Rey Renter");
   });
 });

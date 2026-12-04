@@ -12,6 +12,17 @@ export function canShowSeen(mine, theirs) {
   return Boolean(mine?.show_seen) && Boolean(theirs?.show_seen);
 }
 
+// The other person in a chat as they are now: their current profile name and photo win over
+// the name saved when the chat started. profile may be undefined/null (not loaded / none).
+export function getChatPerson(conversation, uid, profile) {
+  const { id, name } = getOtherPerson(conversation, uid);
+  return {
+    id,
+    name: profile?.name?.trim() || name,
+    photoUrl: profile?.photo_url || "",
+  };
+}
+
 // The other person in a chat, from the logged-in user's point of view
 export function getOtherPerson(conversation, uid) {
   const iAmOwner = uid === conversation.ownerId;

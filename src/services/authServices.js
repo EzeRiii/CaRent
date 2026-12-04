@@ -10,7 +10,7 @@ import {
   reauthenticateWithCredential,
   updatePassword,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { deleteField, doc, getDoc, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { auth, db } from "../config/firebase";
 import { deletePhotoByUrl, uploadProfilePhoto } from "./photoService";
 import { friendlyMessage } from "../utils/errors";
@@ -45,12 +45,13 @@ function toDate(value) {
   return typeof value?.toDate === "function" ? value.toDate() : null;
 }
 
-// The user object the rest of the app sees (no Firebase types leak out)
-function toProfile(uid, data) {
+// The user object the rest of the app sees (no Firebase types leak out).
+// The email comes from Firebase Auth: it is never stored in the public profile document.
+function toProfile(uid, data, email = auth.currentUser?.email ?? "") {
   return {
     uid,
     name: data.name ?? "",
-    email: data.email,
+    email,
     city: data.city ?? "",
     bio: data.bio ?? "",
     photo_url: data.photo_url ?? "",
@@ -76,8 +77,15 @@ function fallbackProfile(user) {
 let registrationInProgress = false;
 
 export async function getUserProfile(uid) {
-  const snapshot = await getDoc(doc(db, USERS_COLLECTION, uid));
-  return snapshot.exists() ? toProfile(uid, snapshot.data()) : null;
+  const ref = doc(db, USERS_COLLECTION, uid);
+  const snapshot = await getDoc(ref);
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data();
+  // Older accounts saved their email in this public document: take it out (best effort)
+  if ("email" in data && auth.currentUser?.uid === uid) {
+    updateDoc(ref, { email: deleteField() }).catch(() => {});
+  }
+  return toProfile(uid, data);
 }
 
 export async function register({ name, email, password }) {
@@ -89,9 +97,9 @@ export async function register({ name, email, password }) {
       password
     );
 
+    // Public profile: no email here (anyone can read this document)
     const profileData = {
       name: name.trim(),
-      email: user.email,
       created_at: serverTimestamp(),
     };
 
@@ -104,7 +112,7 @@ export async function register({ name, email, password }) {
       throw error;
     }
 
-    return toProfile(user.uid, { ...profileData, created_at: new Date() });
+    return toProfile(user.uid, { ...profileData, created_at: new Date() }, user.email);
   } catch (error) {
     throw toFriendlyError(error);
   } finally {

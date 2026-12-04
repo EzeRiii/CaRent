@@ -1,4 +1,5 @@
-import { getInitials } from "../../../utils/formatters";
+import { Link } from "react-router-dom";
+import ChatAvatar from "../ChatAvatar/ChatAvatar";
 import MessageAttachment from "../MessageAttachment/MessageAttachment";
 import MessageStatus from "../MessageStatus/MessageStatus";
 import styles from "./MessageBubble.module.css";
@@ -13,7 +14,17 @@ function formatTime(timestamp) {
 
 // seen: show "Seen" under this message (the viewer's latest one, once the other person read it)
 // A message still on its way (message.pending) shows "Sending…" or "Not sent" instead of the time.
-export default function MessageBubble({ message, isMine, senderName, seen = false, onRetry, onDiscard }) {
+// senderPhoto / profilePath: the other person's photo, and their public profile (the avatar links there)
+export default function MessageBubble({
+  message,
+  isMine,
+  senderName,
+  senderPhoto = "",
+  profilePath = "",
+  seen = false,
+  onRetry,
+  onDiscard,
+}) {
   const time = formatTime(message.createdAt);
   // A photo with no text shows on its own, without the coloured bubble around it
   const photoOnly = !message.text && message.attachment?.type?.startsWith("image/");
@@ -22,11 +33,17 @@ export default function MessageBubble({ message, isMine, senderName, seen = fals
     <article
       className={`${styles.row} ${isMine ? styles.mine : styles.theirs} ${message.pending ? styles.pending : ""}`}
     >
-      {!isMine && (
-        <span className={styles.avatar} aria-hidden="true">
-          {getInitials(senderName)}
-        </span>
-      )}
+      {!isMine &&
+        (profilePath ? (
+          // The header already has a keyboard link to the profile, so this one is mouse-only
+          <Link to={profilePath} className={styles.avatar} tabIndex={-1} aria-hidden="true">
+            <ChatAvatar name={senderName} photoUrl={senderPhoto} size={32} />
+          </Link>
+        ) : (
+          <span className={styles.avatar}>
+            <ChatAvatar name={senderName} photoUrl={senderPhoto} size={32} />
+          </span>
+        ))}
       <div className={styles.message}>
         <div className={`${styles.bubble} ${photoOnly ? styles.photoOnly : ""}`}>
           {message.attachment && (

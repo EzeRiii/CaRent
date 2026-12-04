@@ -54,7 +54,9 @@ review or rejected, which puts it back to `pending`; a verified one can't be rep
 - The rule that a renter must have a finished trip before rating is only checked in the app. A trip counts as finished when its return date has passed or either person marked it returned.
 - Download links for old chat files (sent before files moved under the conversation) are still
   public to anyone who has the link.
-- `users/{uid}` is public and holds the email. Move the email out if that matters. It also holds
+- `users/{uid}` is public and no longer holds the email (it comes from Firebase Auth). Older
+  documents lose their `email` field the next time that person opens the app; to clean the
+  rest now, delete the `email` field from each `users` document in the console. It also holds
   `chat_privacy` (`show_seen`, `show_typing`) from Settings: the app reads the other person's
   choice from there, so it has to stay readable. The existing `users` rule already allows it.
 - Two owners accepting overlapping dates at the same instant can both succeed: the overlap check

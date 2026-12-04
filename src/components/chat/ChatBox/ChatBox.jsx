@@ -11,7 +11,7 @@ import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
 import { useBookings } from "../../../hooks/useBookings";
 import { useCar } from "../../../hooks/useCar";
-import { useUserProfile } from "../../../hooks/useUserProfile";
+import { usePublicProfile } from "../../../hooks/usePublicProfiles";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useConversation } from "../../../hooks/useConversation";
 import { useMessages } from "../../../hooks/useMessages";
@@ -19,7 +19,7 @@ import { useTyping } from "../../../hooks/useTyping";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { QUICK_REPLY } from "../../../constants/chatDock";
 import { buildPath } from "../../../constants/routePaths";
-import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
+import { canShowSeen, getChatCar, getChatPerson, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatPrice } from "../../../utils/formatters";
 import { MAX_MESSAGE_LENGTH } from "../../../utils/validators";
@@ -47,7 +47,7 @@ export default function ChatBox({ conversationId, minimized }) {
   const chatCar = conversation ? getChatCar(conversation, liveCar) : null;
   const myPrivacy = normalizeChatPrivacy(user.chat_privacy);
   const otherId = conversation ? getOtherPerson(conversation, user.uid).id : null;
-  const { profile: otherProfile } = useUserProfile(otherId);
+  const otherProfile = usePublicProfile(otherId);
   const typing = useTyping(conversation, user.uid, myPrivacy.show_typing);
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
@@ -61,7 +61,8 @@ export default function ChatBox({ conversationId, minimized }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages.length, minimized, typing.otherTyping]);
 
-  const other = conversation ? getOtherPerson(conversation, user.uid) : null;
+  // The other person as they are now: current name and photo
+  const other = conversation ? getChatPerson(conversation, user.uid, otherProfile) : null;
   const name = other?.name ?? "Chat";
   const hasUnread =
     minimized && (conversation?.unread?.[user.uid] ?? 0) > 0;
@@ -164,13 +165,24 @@ export default function ChatBox({ conversationId, minimized }) {
       {...attachment.dropProps}
     >
       <header className={styles.header}>
+        {other ? (
+          <Link
+            to={buildPath.userProfile(other.id)}
+            className={styles.personLink}
+            aria-label={`View ${name}'s profile`}
+            title={`View ${name}'s profile`}
+          >
+            <ChatAvatar name={name} photoUrl={other.photoUrl} size={32} />
+          </Link>
+        ) : (
+          <ChatAvatar name={name} size={32} />
+        )}
         <button
           type="button"
           className={styles.headerMain}
           aria-expanded={!minimized}
           onClick={() => toggleMinimize(conversationId)}
         >
-          <ChatAvatar name={name} size={32} />
           <span className={styles.name}>{name}</span>
           {hasUnread && (
             <span className={styles.dot} role="img" aria-label="New message" />
