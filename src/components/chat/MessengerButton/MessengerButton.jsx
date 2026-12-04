@@ -10,8 +10,10 @@ import styles from "./MessengerButton.module.css";
 
 const LOGIN_MESSAGE = "Log in to view your messages.";
 
-// onNavigate: lets the navbar close its mobile menu
-export default function MessengerButton({ onNavigate }) {
+// onNavigate: lets the navbar close its mobile menu.
+// inBar: the icon in the top bar next to ☰ on narrow screens. Narrow screens always open the
+// full Messages page, so this one never opens the Chats panel.
+export default function MessengerButton({ onNavigate, inBar = false }) {
   const { user } = useAuth();
   const { requireLogin } = useLoginPrompt();
   const { unreadCount, fullPageMode, panelOpen, togglePanel, closePanel } =
@@ -51,12 +53,14 @@ export default function MessengerButton({ onNavigate }) {
     </>
   );
 
+  const buttonClass = `${styles.button} ${inBar ? styles.bar : ""}`;
+
   // Guests get the login popup, like the other navbar links
   if (!user) {
     return (
       <button
         type="button"
-        className={styles.button}
+        className={buttonClass}
         aria-label="Messages"
         onClick={() => {
           onNavigate?.();
@@ -69,11 +73,11 @@ export default function MessengerButton({ onNavigate }) {
   }
 
   // Phones and the Messages page: full screen
-  if (fullPageMode) {
+  if (fullPageMode || inBar) {
     return (
       <Link
         to={ROUTES.INBOX}
-        className={styles.button}
+        className={buttonClass}
         aria-label={label}
         onClick={onNavigate}
       >

@@ -149,55 +149,54 @@ export default function UserProfilePage() {
           )}
         </ProfileHero>
 
-        <div className={styles.layout}>
-          <section className={styles.main} aria-labelledby="cars-heading">
-            <div className={styles.stats}>
-              <StatTile
-                label="Owner rating"
-                value={ratings.avg == null ? "New" : formatRating(ratings.avg)}
-                icon={ratings.avg != null ? <MdStar size={20} /> : null}
-              />
-              <StatTile label="Ratings" value={formatCount(ratings.count)} />
-              <StatTile label="Cars listed" value={cars.length} />
-              <StatTile label="Available now" value={countAvailable(cars)} />
-            </div>
+        {/* Numbers and About side by side, then the cars across the full width */}
+        <div className={styles.overview}>
+          <div className={styles.stats}>
+            <StatTile
+              label="Owner rating"
+              value={ratings.avg == null ? "New" : formatRating(ratings.avg)}
+              icon={ratings.avg != null ? <MdStar size={20} /> : null}
+            />
+            <StatTile label="Ratings" value={formatCount(ratings.count)} />
+            <StatTile label="Cars listed" value={cars.length} />
+            <StatTile label="Available now" value={countAvailable(cars)} />
+          </div>
 
-            <h2 id="cars-heading" className={styles.sectionTitle}>
-              {isSelf ? "Your cars" : `${firstName}'s cars`}
+          <section className={styles.card} aria-labelledby="about-heading">
+            <h2 id="about-heading" className={styles.cardTitle}>
+              About {firstName}
             </h2>
-
-            {carsReady && cars.length === 0 ? (
-              <p className={styles.muted}>
-                {isSelf ? "You haven't listed a car yet." : `${firstName} hasn't listed a car yet.`}
-              </p>
+            {profile?.bio ? (
+              <p className={styles.bio}>{profile.bio}</p>
             ) : (
-              <CarGrid
-                cars={cars}
-                status={carsStatus}
-                favoriteIds={favoriteIds}
-                onFavorite={handleFavorite}
-                onMessage={isSelf ? undefined : startChat}
-                onRetry={retryCars}
-                getDetailPath={buildPath.listing}
-              />
+              <p className={styles.muted}>
+                {isSelf ? "You haven't added a bio yet." : `${firstName} hasn't added a bio yet.`}
+              </p>
             )}
           </section>
-
-          <aside className={styles.side}>
-            <section className={styles.card} aria-labelledby="about-heading">
-              <h2 id="about-heading" className={styles.cardTitle}>
-                About {firstName}
-              </h2>
-              {profile?.bio ? (
-                <p className={styles.bio}>{profile.bio}</p>
-              ) : (
-                <p className={styles.muted}>
-                  {isSelf ? "You haven't added a bio yet." : `${firstName} hasn't added a bio yet.`}
-                </p>
-              )}
-            </section>
-          </aside>
         </div>
+
+        <section className={styles.cars} aria-labelledby="cars-heading">
+          <h2 id="cars-heading" className={styles.sectionTitle}>
+            {isSelf ? "Your cars" : `${firstName}'s cars`}
+          </h2>
+
+          {carsReady && cars.length === 0 ? (
+            <p className={styles.muted}>
+              {isSelf ? "You haven't listed a car yet." : `${firstName} hasn't listed a car yet.`}
+            </p>
+          ) : (
+            <CarGrid
+              cars={cars}
+              status={carsStatus}
+              favoriteIds={favoriteIds}
+              onFavorite={handleFavorite}
+              onMessage={isSelf ? undefined : startChat}
+              onRetry={retryCars}
+              getDetailPath={buildPath.listing}
+            />
+          )}
+        </section>
       </div>
 
       <Toast message={notice || saveError || chatError} onDismiss={dismissToast} />

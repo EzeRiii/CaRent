@@ -56,9 +56,10 @@
   box-shadow: 0 0 0 2px var(--color-surface);
 }
 
-/* Matches the navbar's mobile breakpoint: a full-width row in the menu */
+/* Matches the navbar's mobile breakpoint: a full-width row in the menu.
+   The top-bar icon (.bar) stays round. */
 @media (max-width: 860px) {
-  .button {
+  .button:not(.bar) {
     width: 100%;
     justify-content: flex-start;
     gap: var(--space-2);
@@ -66,13 +67,19 @@
     border-radius: var(--radius-control);
   }
 
-  .label {
+  .button:not(.bar) .label {
     display: inline;
   }
 
-  .badge {
+  .button:not(.bar) .badge {
     position: static;
     margin-left: auto;
     box-shadow: none;
   }
+}
+
+/* Room for a finger: 44px in the top bar */
+.bar {
+  width: var(--target-min);
+  height: var(--target-min);
 }

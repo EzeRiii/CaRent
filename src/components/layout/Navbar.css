@@ -259,10 +259,28 @@
   cursor: pointer;
 }
 
+/* Messages: inside the menu on wide screens, in the top bar next to ☰ on narrow ones */
+.navbar-bar-messages {
+  display: none;
+}
+
 /* Mobile */
 @media (max-width: 860px) {
   .navbar-inner {
     padding: 0 20px;
+  }
+
+  .navbar-bar-messages {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .navbar-bar-messages + .navbar-toggle {
+    margin-left: 8px;
+  }
+
+  .navbar-menu-messages {
+    display: none;
   }
 
   .navbar-toggle {

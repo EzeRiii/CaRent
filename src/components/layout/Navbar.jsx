@@ -106,6 +106,11 @@ export default function Navbar() {
           <Logo size={36} />
         </Link>
 
+        {/* On narrow screens Messages sits here, next to ☰, instead of inside the menu */}
+        <div className="navbar-bar-messages">
+          <MessengerButton inBar onNavigate={closeMenu} />
+        </div>
+
         <button
           className="navbar-toggle"
           onClick={handleToggleClick}
@@ -170,7 +175,9 @@ export default function Navbar() {
               </>
             )}
 
-            <MessengerButton onNavigate={closeMenu} />
+            <div className="navbar-menu-messages">
+              <MessengerButton onNavigate={closeMenu} />
+            </div>
 
             {user && (
             <div className="navbar-avatar-wrap" ref={avatarRef}>
