@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getChatCar, getOtherPerson } from "./chatHelpers";
+import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "./chatHelpers";
 
 const conversation = {
   ownerId: "o",
@@ -39,5 +39,29 @@ describe("getChatCar", () => {
       photo: "https://old/p.jpg",
       price: 100000,
     });
+  });
+});
+
+describe("normalizeChatPrivacy", () => {
+  it("defaults to sharing for people who never opened Settings", () => {
+    expect(normalizeChatPrivacy(undefined)).toEqual({ show_seen: true, show_typing: true });
+    expect(normalizeChatPrivacy({})).toEqual({ show_seen: true, show_typing: true });
+  });
+
+  it("turns off only what was explicitly turned off", () => {
+    expect(normalizeChatPrivacy({ show_seen: false })).toEqual({ show_seen: false, show_typing: true });
+    expect(normalizeChatPrivacy({ show_typing: false })).toEqual({ show_seen: true, show_typing: false });
+  });
+});
+
+describe("canShowSeen", () => {
+  it("needs both people to share", () => {
+    expect(canShowSeen({ show_seen: true }, { show_seen: true })).toBe(true);
+    expect(canShowSeen({ show_seen: false }, { show_seen: true })).toBe(false);
+    expect(canShowSeen({ show_seen: true }, { show_seen: false })).toBe(false);
+  });
+
+  it("stays hidden while the other profile hasn't loaded", () => {
+    expect(canShowSeen({ show_seen: true }, null)).toBe(false);
   });
 });

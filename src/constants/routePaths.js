@@ -14,6 +14,7 @@ export const ROUTES = {
   EDIT_PROFILE: "/profile/edit",
   USER_PROFILE: "/users/:userId",
   BOOKINGS: "/bookings",
+  SETTINGS: "/settings",
 };
 
 // Use these when linking to a page that has an id in its URL

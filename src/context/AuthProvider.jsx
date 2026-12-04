@@ -16,7 +16,7 @@ export default function AuthProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      user, // { uid, name, email, city, bio, photo_url, created_at } or null
+      user, // { uid, name, email, city, bio, photo_url, chat_privacy, created_at } or null
       loading,
       isLoggedIn: Boolean(user),
 
@@ -36,6 +36,13 @@ export default function AuthProvider({ children }) {
         setUser((current) => ({ ...current, ...profile }));
         return profile;
       },
+      async updateChatPrivacy(settings) {
+        if (!user) return null;
+        const privacy = await authService.updateChatPrivacy(user.uid, settings);
+        setUser((current) => ({ ...current, chat_privacy: privacy }));
+        return privacy;
+      },
+      changePassword: authService.changePassword,
       logout: authService.logout, // the listener sets user to null
       resetPassword: authService.resetPassword,
     }),

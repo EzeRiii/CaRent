@@ -4,9 +4,11 @@ import { FiArrowLeft, FiExternalLink, FiSend } from "react-icons/fi";
 import { MdDirectionsCar } from "react-icons/md";
 import { QUICK_REPLIES } from "../../../constants/chatConstants";
 import { useAttachment } from "../../../hooks/useAttachment";
+import { useAuth } from "../../../hooks/useAuth";
+import { useUserProfile } from "../../../hooks/useUserProfile";
 import { useBookings } from "../../../hooks/useBookings";
 import { useTyping } from "../../../hooks/useTyping";
-import { getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
+import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatDate, formatHostName } from "../../../utils/formatters";
 import FavoriteButton from "../../cars/FavoriteButton/FavoriteButton";
@@ -51,7 +53,11 @@ export default function ChatWindow({
 }) {
   const [draft, setDraft] = useState("");
   const attachment = useAttachment();
-  const typing = useTyping(conversation, currentUserId);
+  const { user } = useAuth();
+  const myPrivacy = normalizeChatPrivacy(user?.chat_privacy);
+  const otherId = getOtherPerson(conversation, currentUserId).id;
+  const { profile: otherProfile } = useUserProfile(otherId);
+  const typing = useTyping(conversation, currentUserId, myPrivacy.show_typing);
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
   const messagesRef = useRef(null);
@@ -65,10 +71,12 @@ export default function ChatWindow({
   }, [messages, typing.otherTyping]);
 
   // "Seen" goes under my latest message once the other person has opened the chat
-  const otherId = getOtherPerson(conversation, currentUserId).id;
+  // (only when both people share it: see Settings, Chat privacy)
   const lastMessage = messages[messages.length - 1];
   const seenId =
-    lastMessage?.senderId === currentUserId && (conversation.unread?.[otherId] ?? 0) === 0
+    lastMessage?.senderId === currentUserId &&
+    (conversation.unread?.[otherId] ?? 0) === 0 &&
+    canShowSeen(myPrivacy, otherProfile?.chat_privacy ?? null)
       ? lastMessage.id
       : null;
 

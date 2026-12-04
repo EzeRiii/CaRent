@@ -1,6 +1,7 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { friendlyMessage } from "../utils/errors";
+import { normalizeChatPrivacy } from "../utils/chatHelpers";
 
 const USERS_COLLECTION = "users";
 const LOAD_ERROR = "Couldn't load this profile. Please try again.";
@@ -17,6 +18,7 @@ function toPublicProfile(uid, data) {
     city: data.city ?? "",
     bio: data.bio ?? "",
     photo_url: data.photo_url ?? "",
+    chat_privacy: normalizeChatPrivacy(data.chat_privacy),
     created_at: toDate(data.created_at),
   };
 }

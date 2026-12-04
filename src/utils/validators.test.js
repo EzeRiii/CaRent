@@ -5,6 +5,7 @@ import {
   validateAttachment,
   validateEmail,
   validateMessage,
+  validateChangePasswordForm,
   validatePassword,
 } from "./validators";
 
@@ -52,5 +53,30 @@ describe("sign-up fields", () => {
     expect(validatePassword("")).toBe("Password is required.");
     expect(validatePassword("12345")).toMatch(/at least/);
     expect(validatePassword("123456")).toBe("");
+  });
+});
+
+describe("validateChangePasswordForm", () => {
+  const ok = { current: "oldpassword1", next: "newpassword1", confirm: "newpassword1" };
+
+  it("accepts a different, matching new password", () => {
+    expect(validateChangePasswordForm(ok)).toEqual({});
+  });
+
+  it("asks for the current password", () => {
+    expect(validateChangePasswordForm({ ...ok, current: "" }).current).toBeTruthy();
+  });
+
+  it("rejects a new password that is too weak", () => {
+    expect(validateChangePasswordForm({ ...ok, next: "x", confirm: "x" }).next).toBeTruthy();
+  });
+
+  it("rejects reusing the current password", () => {
+    const same = { current: "samepassword1", next: "samepassword1", confirm: "samepassword1" };
+    expect(validateChangePasswordForm(same).next).toMatch(/different/);
+  });
+
+  it("rejects a confirmation that doesn't match", () => {
+    expect(validateChangePasswordForm({ ...ok, confirm: "other" }).confirm).toBeTruthy();
   });
 });

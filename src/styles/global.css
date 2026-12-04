@@ -45,6 +45,23 @@ main {
   }
 }
 
+/* Settings, Appearance, "Reduce animations". Loading spinners keep turning so waiting still shows. */
+:root[data-motion="reduce"] {
+  scroll-behavior: auto;
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-motion="reduce"] *:not([role="status"] *, [aria-busy="true"] *),
+:root[data-motion="reduce"] *:not([role="status"] *, [aria-busy="true"] *)::before,
+:root[data-motion="reduce"] *:not([role="status"] *, [aria-busy="true"] *)::after {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

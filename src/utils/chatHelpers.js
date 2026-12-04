@@ -1,5 +1,17 @@
 const FALLBACK_NAME = "CaRent user";
 
+// Each person chooses whether the other can see when they've read a message ("Seen")
+// and when they're typing. On by default.
+export function normalizeChatPrivacy(raw) {
+  return { show_seen: raw?.show_seen !== false, show_typing: raw?.show_typing !== false };
+}
+
+// "Seen" is private both ways: it shows only when I share it and the other person does too.
+// theirs is their privacy settings, or null while their profile hasn't loaded (then it stays hidden).
+export function canShowSeen(mine, theirs) {
+  return Boolean(mine?.show_seen) && Boolean(theirs?.show_seen);
+}
+
 // The other person in a chat, from the logged-in user's point of view
 export function getOtherPerson(conversation, uid) {
   const iAmOwner = uid === conversation.ownerId;

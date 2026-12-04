@@ -55,6 +55,15 @@ export function validateRegisterForm({
   });
 }
 
+// Change password (Settings): the current one, a new one, and the new one again
+export function validateChangePasswordForm({ current, next, confirm }) {
+  return collectErrors({
+    current: current ? "" : "Enter your current password.",
+    next: validatePassword(next) || (next === current ? "Choose a password that's different from your current one." : ""),
+    confirm: validateConfirmPassword(next, confirm),
+  });
+}
+
 export function validateLoginForm({ email, password }) {
   return collectErrors({
     email: validateEmail(email),

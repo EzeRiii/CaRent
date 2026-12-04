@@ -10,6 +10,7 @@ import { useAttachment } from "../../../hooks/useAttachment";
 import { useAuth } from "../../../hooks/useAuth";
 import { useBookings } from "../../../hooks/useBookings";
 import { useCar } from "../../../hooks/useCar";
+import { useUserProfile } from "../../../hooks/useUserProfile";
 import { useChatDock } from "../../../hooks/useChatDock";
 import { useConversation } from "../../../hooks/useConversation";
 import { useMessages } from "../../../hooks/useMessages";
@@ -17,7 +18,7 @@ import { useTyping } from "../../../hooks/useTyping";
 import { LOAD_STATUS } from "../../../constants/loadStatus";
 import { QUICK_REPLY } from "../../../constants/chatDock";
 import { buildPath } from "../../../constants/routePaths";
-import { getChatCar, getOtherPerson } from "../../../utils/chatHelpers";
+import { canShowSeen, getChatCar, getOtherPerson, normalizeChatPrivacy } from "../../../utils/chatHelpers";
 import { bookingForChat } from "../../../utils/bookings";
 import { formatPrice } from "../../../utils/formatters";
 import { MAX_MESSAGE_LENGTH } from "../../../utils/validators";
@@ -41,7 +42,10 @@ export default function ChatBox({ conversationId, minimized }) {
   // The listing as it is now: the owner may have edited it since this chat was opened
   const { car: liveCar } = useCar(conversation?.carId);
   const chatCar = conversation ? getChatCar(conversation, liveCar) : null;
-  const typing = useTyping(conversation, user.uid);
+  const myPrivacy = normalizeChatPrivacy(user.chat_privacy);
+  const otherId = conversation ? getOtherPerson(conversation, user.uid).id : null;
+  const { profile: otherProfile } = useUserProfile(otherId);
+  const typing = useTyping(conversation, user.uid, myPrivacy.show_typing);
   const { bookings } = useBookings();
   const booking = bookingForChat(bookings, conversation);
   const [text, setText] = useState("");
@@ -112,7 +116,11 @@ export default function ChatBox({ conversationId, minimized }) {
     // "Seen" goes under my latest message once the other person has opened the chat
     const last = messages[messages.length - 1];
     const seenId =
-      last.senderId === user.uid && (conversation.unread?.[other.id] ?? 0) === 0 ? last.id : null;
+      last.senderId === user.uid &&
+      (conversation.unread?.[other.id] ?? 0) === 0 &&
+      canShowSeen(myPrivacy, otherProfile?.chat_privacy ?? null)
+        ? last.id
+        : null;
     body = messages.map((message) => {
       const mine = message.senderId === user.uid;
       return (
