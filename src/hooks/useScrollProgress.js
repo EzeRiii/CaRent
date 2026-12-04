@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { motionIsReduced } from "../utils/motionPreference";
 
 // Writes how far the page is scrolled (0 at the top, 1 at the bottom) to a CSS
 // variable on the element, so a background gradient can drift as people scroll.
@@ -6,7 +7,7 @@ import { useEffect } from "react";
 export function useScrollProgress(ref, variable = "--scroll") {
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (!node || motionIsReduced()) return undefined;
 
     let frame = 0;
     const update = () => {

@@ -6,10 +6,15 @@ import {
   updateProfile,
   deleteUser,
   sendPasswordResetEmail,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../config/firebase";
 import { deletePhotoByUrl, uploadProfilePhoto } from "./photoService";
+import { friendlyMessage } from "../utils/errors";
+import { normalizeChatPrivacy } from "../utils/chatHelpers";
 
 const USERS_COLLECTION = "users";
 
@@ -24,6 +29,7 @@ const AUTH_ERROR_MESSAGES = {
   "auth/user-disabled": "This account has been disabled.",
   "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
   "auth/network-request-failed": "Network error. Check your connection and try again.",
+  "auth/requires-recent-login": "For your security, please log out and log in again, then try once more.",
 };
 
 function toFriendlyError(error) {
@@ -48,6 +54,7 @@ function toProfile(uid, data) {
     city: data.city ?? "",
     bio: data.bio ?? "",
     photo_url: data.photo_url ?? "",
+    chat_privacy: normalizeChatPrivacy(data.chat_privacy),
     created_at: toDate(data.created_at),
   };
 }
@@ -60,6 +67,7 @@ function fallbackProfile(user) {
     city: "",
     bio: "",
     photo_url: user.photoURL || "",
+    chat_privacy: normalizeChatPrivacy(null),
     created_at: user.metadata?.creationTime ? new Date(user.metadata.creationTime) : null,
   };
 }
@@ -128,6 +136,34 @@ export async function resetPassword(email) {
   } catch (error) {
     throw toFriendlyError(error);
   }
+}
+
+// Changes the password of the logged-in user. Firebase wants the current password again first.
+export async function changePassword(currentPassword, newPassword) {
+  const user = auth.currentUser;
+  if (!user?.email) throw new Error("Please log in again, then try once more.");
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
+    await updatePassword(user, newPassword);
+  } catch (error) {
+    if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
+      throw new Error("Your current password is incorrect.", { cause: error });
+    }
+    throw toFriendlyError(error);
+  }
+}
+
+// Saves who can see "Seen" and "is typing" for this user. Returns the saved settings.
+export async function updateChatPrivacy(uid, settings) {
+  const privacy = normalizeChatPrivacy(settings);
+  try {
+    // merge: also works for older accounts whose profile document is missing
+    await setDoc(doc(db, USERS_COLLECTION, uid), { chat_privacy: privacy }, { merge: true });
+  } catch (error) {
+    console.error(error);
+    throw new Error(friendlyMessage("Couldn't save that setting. Please try again.", error), { cause: error });
+  }
+  return privacy;
 }
 
 // Saves the fields a user can edit on the Edit profile page and returns the new profile.

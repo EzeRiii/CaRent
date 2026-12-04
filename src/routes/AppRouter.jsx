@@ -21,6 +21,7 @@ const EditProfilePage = lazy(() => import("../pages/EditProfilePage/EditProfileP
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage/NotFoundPage"));
 const UserProfilePage = lazy(() => import("../pages/UserProfilePage/UserProfilePage"));
 const BookingsPage = lazy(() => import("../pages/BookingsPage/BookingsPage"));
+const SettingsPage = lazy(() => import("../pages/SettingsPage/SettingsPage"));
 
 // Wraps a group of routes so the login check is written once
 function RequireLogin() {
@@ -62,6 +63,7 @@ export default function AppRouter() {
           <Route path={ROUTES.MY_LISTINGS} element={<Navigate to={ROUTES.PROFILE} replace />} />
           <Route path={ROUTES.SAVED} element={<SavedPage />} />
           <Route path={ROUTES.BOOKINGS} element={<BookingsPage />} />
+        <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
           <Route path={ROUTES.INBOX} element={<MessagesPage />} />
           <Route path={ROUTES.CHAT} element={<MessagesPage />} />
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />

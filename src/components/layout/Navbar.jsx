@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiLogOut } from 'react-icons/fi';
+import { FiMenu, FiX, FiLogOut, FiSettings } from 'react-icons/fi';
 import MessengerButton from '../chat/MessengerButton/MessengerButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useBookings } from '../../hooks/useBookings';
@@ -143,6 +143,16 @@ export default function Navbar() {
                     <strong>{user.name || 'Account'}</strong>
                     <span>{user.email}</span>
                   </div>
+                  <Link
+                    to={ROUTES.SETTINGS}
+                    className="navbar-dropdown-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setOpen(false);
+                    }}
+                  >
+                    <FiSettings size={16} /> Settings
+                  </Link>
                   <button className="navbar-dropdown-item" onClick={handleLogout}>
                     <FiLogOut size={16} /> Log out
                   </button>

@@ -25,6 +25,7 @@ const PAGE_TITLES = [
   [ROUTES.MY_LISTINGS, "My listings"],
   [ROUTES.SAVED, "Saved cars"],
   [ROUTES.BOOKINGS, "Bookings"],
+  [ROUTES.SETTINGS, "Settings"],
   [ROUTES.INBOX, "Messages"],
   [ROUTES.CHAT, "Messages"],
   [ROUTES.PROFILE, "Your profile"],
