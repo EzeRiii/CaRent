@@ -62,6 +62,29 @@ export default function ChatDockProvider({ children }) {
     [uid],
   );
 
+  // A new message from someone else pops their chat up in the bottom-right corner, like a
+  // messenger. Spotted by a chat's unread count going up (a brand-new chat counts too).
+  // What's already unread when the page loads doesn't pop up. Not on phones or the Messages
+  // page (no dock there), and a chat already in the dock stays as it is (minimized ones show
+  // their unread dot).
+  const [seenUnread, setSeenUnread] = useState({ uid: null, source: null, counts: null });
+  if (uid && status === "ready" && seenUnread.source !== conversations) {
+    const counts = Object.fromEntries(conversations.map((c) => [c.id, c.unread?.[uid] ?? 0]));
+    const firstLook = seenUnread.uid !== uid || !seenUnread.counts;
+    const incoming = firstLook
+      ? []
+      : conversations
+          .filter((c) => counts[c.id] > (seenUnread.counts[c.id] ?? 0))
+          .map((c) => c.id)
+          .filter((id) => !chats.some((chat) => chat.id === id));
+    setSeenUnread({ uid, source: conversations, counts });
+    if (incoming.length > 0 && !fullPageMode) {
+      updateChats((current) =>
+        [...incoming.map((id) => ({ id, minimized: false })), ...current].slice(0, MAX_OPEN_CHATS),
+      );
+    }
+  }
+
   // Puts a chat in the dock, open, as the rightmost window
   const addToDock = useCallback(
     (conversationId) => {
