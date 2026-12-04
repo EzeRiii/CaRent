@@ -168,6 +168,14 @@
   align-items: flex-end;
 }
 
+/* "3:42 PM" / "Yesterday 9:30 PM" centred above a new stretch of messages */
+.timeBreak {
+  align-self: center;
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--color-muted);
+  font: var(--font-caption);
+}
+
 .seen,
 .typing {
   margin: 0;

@@ -86,3 +86,35 @@ export function findIncomingChats(before, conversations, uid) {
     .filter((c) => (c.unread?.[uid] ?? 0) > (before[c.id] ?? 0))
     .map((c) => c.id);
 }
+
+// A time line goes above a message when it starts a new stretch of the chat: the first
+// message, a new day, or after a quiet gap. Messages without a time yet (still sending) don't.
+const TIME_BREAK_GAP_MS = 15 * 60 * 1000;
+
+export function needsTimeBreak(previousAt, currentAt) {
+  if (!currentAt) return false;
+  if (!previousAt) return true;
+  const a = new Date(previousAt);
+  const b = new Date(currentAt);
+  return a.toDateString() !== b.toDateString() || currentAt - previousAt > TIME_BREAK_GAP_MS;
+}
+
+// "3:42 PM" today, "Yesterday 3:42 PM", "Mon 3:42 PM" this week, "Nov 12, 3:42 PM" this year,
+// "Nov 12, 2025, 3:42 PM" before that
+export function formatChatStamp(ms, now = new Date()) {
+  const date = new Date(ms);
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86400000);
+  if (daysAgo === 0) return time;
+  if (daysAgo === 1) return `Yesterday ${time}`;
+  if (daysAgo > 1 && daysAgo < 7) {
+    return `${date.toLocaleDateString("en-US", { weekday: "short" })} ${time}`;
+  }
+  const day = date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+  });
+  return `${day}, ${time}`;
+}
