@@ -20,9 +20,12 @@ export default function MessengerButton({ onNavigate, inBar = false }) {
     useChatDock();
   const wrapperRef = useRef(null);
 
-  // Close the panel on outside click or Esc
+  // Close the panel on outside click or Esc. Only the button that shows the panel listens:
+  // the navbar has a second Messages button (inBar), and if it listened too, every click,
+  // even one on a chat in the panel, would count as "outside" and close the panel.
+  const showsPanel = Boolean(user) && !fullPageMode && !inBar;
   useEffect(() => {
-    if (!panelOpen) return;
+    if (!panelOpen || !showsPanel) return;
 
     function handleClick(e) {
       if (!wrapperRef.current?.contains(e.target)) closePanel();
@@ -37,7 +40,7 @@ export default function MessengerButton({ onNavigate, inBar = false }) {
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("keydown", handleKey);
     };
-  }, [panelOpen, closePanel]);
+  }, [panelOpen, showsPanel, closePanel]);
 
   const label =
     unreadCount > 0 ? `Messages, ${unreadCount} unread` : "Messages";
