@@ -43,32 +43,26 @@
   color: var(--color-body);
 }
 
-/* Desktop: cars on the left, About on the right. Narrow: About moves above the cars. */
-.layout {
+/* Desktop: the numbers with About to their right. Narrow: About moves above the numbers.
+   The cars always use the full width below. */
+.overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  grid-template-areas: "main side";
-  gap: var(--space-6);
-  align-items: start;
+  gap: var(--space-4);
+  align-items: stretch;
 }
 
-.main {
-  grid-area: main;
+.cars {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
 }
 
-.side {
-  grid-area: side;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-4);
-  margin-bottom: var(--space-2);
 }
 
 .sectionTitle {
@@ -144,11 +138,12 @@
     --page-gutter: var(--space-6);
   }
 
-  .layout {
+  .overview {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "side"
-      "main";
+  }
+
+  .overview .card {
+    order: -1;
   }
 }
 
