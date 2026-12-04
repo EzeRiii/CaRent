@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { canShowSeen, getChatCar, getChatPerson, getOtherPerson, normalizeChatPrivacy } from "./chatHelpers";
+import {
+  canShowSeen,
+  findIncomingChats,
+  getChatCar,
+  getChatPerson,
+  getOtherPerson,
+  normalizeChatPrivacy,
+  unreadCounts,
+} from "./chatHelpers";
 
 const conversation = {
   ownerId: "o",
@@ -80,5 +88,23 @@ describe("getChatPerson", () => {
   it("keeps the saved name when the profile has none", () => {
     expect(getChatPerson(conversation, "o", { name: "  ", photo_url: "" }).name).toBe("Rey Renter");
     expect(getChatPerson(conversation, "o", null).name).toBe("Rey Renter");
+  });
+});
+
+describe("findIncomingChats", () => {
+  const chat = (id, unread, lastSenderId = "them") => ({ id, unread: { me: unread }, lastSenderId });
+
+  it("finds chats whose unread count went up", () => {
+    const before = unreadCounts([chat("a", 0), chat("b", 2)], "me");
+    expect(findIncomingChats(before, [chat("a", 1), chat("b", 2)], "me")).toEqual(["a"]);
+  });
+
+  it("counts a brand-new chat with a message", () => {
+    expect(findIncomingChats({ a: 0 }, [chat("new", 1), chat("a", 0)], "me")).toEqual(["new"]);
+  });
+
+  it("ignores chats that were read or where I sent the last message", () => {
+    expect(findIncomingChats({ a: 3 }, [chat("a", 0)], "me")).toEqual([]);
+    expect(findIncomingChats({ a: 0 }, [chat("a", 1, "me")], "me")).toEqual([]);
   });
 });

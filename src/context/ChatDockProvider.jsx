@@ -12,6 +12,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useConversations } from "../hooks/useConversations";
 import { MAX_OPEN_CHATS, MOBILE_QUERY } from "../constants/chatDock";
 import { ROUTES, buildPath } from "../constants/routePaths";
+import { findIncomingChats, unreadCounts } from "../utils/chatHelpers";
 
 function subscribeToScreenSize(onChange) {
   const media = window.matchMedia(MOBILE_QUERY);
@@ -62,28 +63,36 @@ export default function ChatDockProvider({ children }) {
     [uid],
   );
 
-  // A new message from someone else pops their chat up in the bottom-right corner, like a
-  // messenger. Spotted by a chat's unread count going up (a brand-new chat counts too).
-  // What's already unread when the page loads doesn't pop up. Not on phones or the Messages
-  // page (no dock there), and a chat already in the dock stays as it is (minimized ones show
-  // their unread dot).
+  // A new message from someone else pops up in the bottom-right corner, like a messenger.
+  // Spotted by a chat's unread count going up (a brand-new chat counts too); what's already
+  // unread when the page loads doesn't pop up. On wide screens the chat itself opens in the
+  // dock (one already there stays as it is: minimized ones show their unread dot). On narrow
+  // screens, where there's no dock, a small notice shows instead and opens the chat when
+  // tapped. Nothing pops up on the Messages page, where the list already shows it.
   const [seenUnread, setSeenUnread] = useState({ uid: null, source: null, counts: null });
+  const [notice, setNotice] = useState({ uid: null, conversationId: null });
   if (uid && status === "ready" && seenUnread.source !== conversations) {
-    const counts = Object.fromEntries(conversations.map((c) => [c.id, c.unread?.[uid] ?? 0]));
     const firstLook = seenUnread.uid !== uid || !seenUnread.counts;
-    const incoming = firstLook
-      ? []
-      : conversations
-          .filter((c) => counts[c.id] > (seenUnread.counts[c.id] ?? 0))
-          .map((c) => c.id)
-          .filter((id) => !chats.some((chat) => chat.id === id));
-    setSeenUnread({ uid, source: conversations, counts });
-    if (incoming.length > 0 && !fullPageMode) {
-      updateChats((current) =>
-        [...incoming.map((id) => ({ id, minimized: false })), ...current].slice(0, MAX_OPEN_CHATS),
-      );
+    const incoming = firstLook ? [] : findIncomingChats(seenUnread.counts, conversations, uid);
+    setSeenUnread({ uid, source: conversations, counts: unreadCounts(conversations, uid) });
+    if (incoming.length > 0 && !onMessagesPage) {
+      if (isMobile) {
+        setNotice({ uid, conversationId: incoming[0] });
+      } else {
+        const toOpen = incoming.filter((id) => !chats.some((chat) => chat.id === id));
+        if (toOpen.length > 0) {
+          updateChats((current) =>
+            [...toOpen.map((id) => ({ id, minimized: false })), ...current].slice(0, MAX_OPEN_CHATS),
+          );
+        }
+      }
     }
   }
+  const noticeChat =
+    notice.uid === uid && !onMessagesPage
+      ? conversations.find((c) => c.id === notice.conversationId && (c.unread?.[uid] ?? 0) > 0)
+      : undefined;
+  const dismissNotice = useCallback(() => setNotice({ uid: null, conversationId: null }), []);
 
   // Puts a chat in the dock, open, as the rightmost window
   const addToDock = useCallback(
@@ -159,6 +168,8 @@ export default function ChatDockProvider({ children }) {
       toggleMinimize,
       togglePanel,
       closePanel,
+      noticeChat,
+      dismissNotice,
     }),
     [
       conversations,
@@ -174,6 +185,8 @@ export default function ChatDockProvider({ children }) {
       toggleMinimize,
       togglePanel,
       closePanel,
+      noticeChat,
+      dismissNotice,
     ],
   );
 
