@@ -8,7 +8,6 @@ import {
 } from "react-icons/md";
 import CarGrid from "../../components/cars/CarGrid/CarGrid";
 import ProfileHero from "../../components/profile/ProfileHero/ProfileHero";
-import StatTile from "../../components/profile/StatTile/StatTile";
 import Button from "../../components/common/Button/Button";
 import ErrorState from "../../components/common/ErrorState/ErrorState";
 import Spinner from "../../components/common/Spinner/Spinner";
@@ -23,7 +22,7 @@ import { buildPath, ROUTES } from "../../constants/routePaths";
 import { LOAD_STATUS } from "../../constants/loadStatus";
 import { CAR_STATUS } from "../../constants/carStatus";
 import { countAvailable, summarizeRatings } from "../../utils/profileStats";
-import { formatCount, formatRating } from "../../utils/formatters";
+import { formatCount, formatMonthYear, formatRating } from "../../utils/formatters";
 import styles from "./UserProfilePage.module.css";
 
 const FALLBACK_NAME = "CaRent user";
@@ -134,9 +133,26 @@ export default function UserProfilePage() {
 
         <ProfileHero
           name={name}
-          city={profile?.city}
-          createdAt={profile?.created_at ?? null}
           photoUrl={profile?.photo_url}
+          details={[
+            profile?.city,
+            ratings.avg == null ? (
+              "New owner"
+            ) : (
+              <>
+                <MdStar size={16} className={styles.star} aria-hidden="true" />
+                {formatRating(ratings.avg)} ({formatCount(ratings.count)}{" "}
+                {ratings.count === 1 ? "rating" : "ratings"})
+              </>
+            ),
+            carsReady && `${cars.length} ${cars.length === 1 ? "car" : "cars"} listed`,
+            carsReady && cars.length > 0 && `${countAvailable(cars)} available now`,
+            profile?.created_at instanceof Date && `Joined ${formatMonthYear(profile.created_at)}`,
+          ]}
+          bio={
+            profile?.bio ||
+            (isSelf && <span className={styles.muted}>You haven&apos;t added a bio yet.</span>)
+          }
         >
           <Button variant="secondary" onClick={handleCopyLink}>
             <MdLink size={18} aria-hidden="true" /> Share profile
@@ -148,33 +164,6 @@ export default function UserProfilePage() {
             </Button>
           )}
         </ProfileHero>
-
-        {/* Numbers and About side by side, then the cars across the full width */}
-        <div className={styles.overview}>
-          <div className={styles.stats}>
-            <StatTile
-              label="Owner rating"
-              value={ratings.avg == null ? "New" : formatRating(ratings.avg)}
-              icon={ratings.avg != null ? <MdStar size={20} /> : null}
-            />
-            <StatTile label="Ratings" value={formatCount(ratings.count)} />
-            <StatTile label="Cars listed" value={cars.length} />
-            <StatTile label="Available now" value={countAvailable(cars)} />
-          </div>
-
-          <section className={styles.card} aria-labelledby="about-heading">
-            <h2 id="about-heading" className={styles.cardTitle}>
-              About {firstName}
-            </h2>
-            {profile?.bio ? (
-              <p className={styles.bio}>{profile.bio}</p>
-            ) : (
-              <p className={styles.muted}>
-                {isSelf ? "You haven't added a bio yet." : `${firstName} hasn't added a bio yet.`}
-              </p>
-            )}
-          </section>
-        </div>
 
         <section className={styles.cars} aria-labelledby="cars-heading">
           <h2 id="cars-heading" className={styles.sectionTitle}>

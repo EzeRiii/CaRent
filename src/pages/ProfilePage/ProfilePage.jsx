@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MdDirectionsCar, MdFavorite, MdFavoriteBorder, MdStar } from "react-icons/md";
+import { MdDirectionsCar, MdFavoriteBorder, MdStar } from "react-icons/md";
 import CarGrid from "../../components/cars/CarGrid/CarGrid";
 import FilterChip from "../../components/cars/FilterChip/FilterChip";
 import MyListingsPanel from "../../components/profile/MyListingsPanel/MyListingsPanel";
-import ProfileCard from "../../components/profile/ProfileCard/ProfileCard";
-import StatTile from "../../components/profile/StatTile/StatTile";
+import ProfileHero from "../../components/profile/ProfileHero/ProfileHero";
 import Button from "../../components/common/Button/Button";
 import Toast from "../../components/common/Toast/Toast";
 import { useAuth } from "../../hooks/useAuth";
@@ -15,11 +14,10 @@ import { useStartChat } from "../../hooks/useStartChat";
 import { buildPath, ROUTES } from "../../constants/routePaths";
 import { LOAD_STATUS } from "../../constants/loadStatus";
 import { summarizeRatings } from "../../utils/profileStats";
-import { formatCount, formatRating } from "../../utils/formatters";
+import { formatCount, formatMonthYear, formatRating, maskEmail } from "../../utils/formatters";
 import styles from "./ProfilePage.module.css";
 
 const TAB = { LISTINGS: "listings", SAVED: "saved" };
-const PENDING = "—";
 
 // My profile: the logged-in user's details, stats, listings and saved cars.
 export default function ProfilePage() {
@@ -77,75 +75,75 @@ export default function ProfilePage() {
           </span>
         </nav>
 
-        <div className={styles.layout}>
-          <aside className={styles.side}>
-            <ProfileCard profile={user} photoEditPath={ROUTES.EDIT_PROFILE}>
-              <Button to={ROUTES.EDIT_PROFILE}>Edit profile</Button>
-              <Button variant="secondary" to={buildPath.userProfile(user.uid)}>
-                View public profile
-              </Button>
-            </ProfileCard>
-          </aside>
-
-          <section className={styles.main} aria-label="Your activity">
-            <div className={styles.stats}>
-              <StatTile
-                label="Cars listed"
-                value={listingsReady ? myCars.length : PENDING}
-              />
-              <StatTile
-                label="Owner rating"
-                value={listingsReady ? (ratings.avg == null ? "New" : formatRating(ratings.avg)) : PENDING}
-                icon={listingsReady && ratings.avg != null ? <MdStar size={20} /> : null}
-              />
-              <StatTile
-                label="Ratings received"
-                value={listingsReady ? formatCount(ratings.count) : PENDING}
-              />
-              <StatTile
-                label="Saved cars"
-                value={savedReady ? savedCars.length : PENDING}
-                icon={<MdFavorite size={20} />}
-                tone="accent"
-              />
-            </div>
-
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <div className={styles.tabs} role="group" aria-label="Show">
-                  <FilterChip
-                    label={listingsReady ? `My listings (${myCars.length})` : "My listings"}
-                    selected={showingListings}
-                    onClick={() => setTab(TAB.LISTINGS)}
-                  />
-                  <FilterChip
-                    label={savedReady ? `Saved cars (${savedCars.length})` : "Saved cars"}
-                    selected={!showingListings}
-                    onClick={() => setTab(TAB.SAVED)}
-                  />
-                </div>
-                {showingListings && myCars.length > 0 && (
-                  <Button to={ROUTES.CREATE_LISTING}>Create listing</Button>
-                )}
-              </div>
-
-              {isEmpty ? (
-                <EmptyTab listings={showingListings} />
-              ) : showingListings ? (
-                <MyListingsPanel {...listings} />
+        <ProfileHero
+          name={user.name || "Your name"}
+          photoUrl={user.photo_url}
+          photoEditPath={ROUTES.EDIT_PROFILE}
+          details={[
+            maskEmail(user.email),
+            user.city || "City not set",
+            listingsReady &&
+              (ratings.avg == null ? (
+                "New owner"
               ) : (
-                <CarGrid
-                  cars={savedCars}
-                  status={savedStatus}
-                  favoriteIds={favoriteIds}
-                  onFavorite={toggleFavorite}
-                  onMessage={startChat}
-                  onRetry={retrySaved}
-                  getDetailPath={buildPath.listing}
-                />
-              )}
+                <>
+                  <MdStar size={16} className={styles.star} aria-hidden="true" />
+                  {formatRating(ratings.avg)} ({formatCount(ratings.count)}{" "}
+                  {ratings.count === 1 ? "rating" : "ratings"})
+                </>
+              )),
+            listingsReady && `${myCars.length} ${myCars.length === 1 ? "car" : "cars"} listed`,
+            savedReady && `${savedCars.length} saved`,
+            user.created_at instanceof Date && `Member since ${formatMonthYear(user.created_at)}`,
+          ]}
+          bio={
+            user.bio || (
+              <span className={styles.muted}>
+                Add a short bio so owners and renters know who they&apos;re talking to.
+              </span>
+            )
+          }
+        >
+          <Button to={ROUTES.EDIT_PROFILE}>Edit profile</Button>
+          <Button variant="secondary" to={buildPath.userProfile(user.uid)}>
+            View public profile
+          </Button>
+        </ProfileHero>
+
+        <div className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div className={styles.tabs} role="group" aria-label="Show">
+              <FilterChip
+                label={listingsReady ? `My listings (${myCars.length})` : "My listings"}
+                selected={showingListings}
+                onClick={() => setTab(TAB.LISTINGS)}
+              />
+              <FilterChip
+                label={savedReady ? `Saved cars (${savedCars.length})` : "Saved cars"}
+                selected={!showingListings}
+                onClick={() => setTab(TAB.SAVED)}
+              />
             </div>
-          </section>
+            {showingListings && myCars.length > 0 && (
+              <Button to={ROUTES.CREATE_LISTING}>Create listing</Button>
+            )}
+          </div>
+
+          {isEmpty ? (
+            <EmptyTab listings={showingListings} />
+          ) : showingListings ? (
+            <MyListingsPanel {...listings} />
+          ) : (
+            <CarGrid
+              cars={savedCars}
+              status={savedStatus}
+              favoriteIds={favoriteIds}
+              onFavorite={toggleFavorite}
+              onMessage={startChat}
+              onRetry={retrySaved}
+              getDetailPath={buildPath.listing}
+            />
+          )}
         </div>
       </div>
 

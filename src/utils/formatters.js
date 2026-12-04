@@ -83,3 +83,12 @@ export function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+// "test@example.com" -> "te•••@example.com": enough to recognise it, not the whole address
+export function maskEmail(email) {
+  const at = email?.lastIndexOf("@") ?? -1;
+  if (at < 1) return "";
+  const name = email.slice(0, at);
+  const shown = name.length > 2 ? 2 : 1;
+  return `${name.slice(0, shown)}•••${email.slice(at)}`;
+}
